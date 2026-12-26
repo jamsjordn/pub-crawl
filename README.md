@@ -1,7 +1,7 @@
 # Gooch Week
 
 A phone-first web app for a pub crawl on Sunday 27 December 2026: what's on now, the plan, who's
-on the crawl, and a private drinks tally. Built with Angular and Angular Material, hosted on
+on the crawl, and a drinks tally with a group total. Built with Angular and Angular Material, hosted on
 GitHub Pages at <https://jamesjordan.dev/pub-crawl/>.
 
 The repo and site are public. Use first names or nicknames only in the data files.
@@ -75,8 +75,14 @@ The service worker only runs in production builds.
 - `src/app/drinks`: the drinks tally
 - `src/app/pages`: the four screens
 
-Drinks are stored in the browser's `localStorage`. Components only know the abstract `DrinkStore`,
-so a shared backend means adding a subclass and changing its provider in `src/app/app.config.ts`.
+Each person's drinks are stored in their browser's `localStorage`. The group total adds up the
+counts from every phone through Firebase Firestore, with anonymous sign-in. Only the number of each
+type is sent, never names or notes. Anyone who opens the site can add to it.
+
+- `src/app/drinks/firebase-config.ts`: which Firebase project. Set it to `null` to turn the group
+  total off.
+- `firestore.rules`: who can read and write. It isn't deployed from here, so paste any change into
+  the Firebase console under Firestore Database, Rules.
 
 ## Deployment
 

@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Drink, DrinkKind } from '../drinks/drink';
 import { DrinkStore } from '../drinks/drink-store';
+import { OPEN_GROUP } from '../drinks/group-connection';
 import { provideIcons } from '../ui/icons';
 import { DrinksPage } from './drinks-page';
 
@@ -35,7 +36,11 @@ class SlowStore extends DrinkStore {
 describe('DrinksPage', () => {
   async function setup() {
     TestBed.configureTestingModule({
-      providers: [provideIcons(), { provide: DrinkStore, useClass: SlowStore }],
+      providers: [
+        provideIcons(),
+        { provide: DrinkStore, useClass: SlowStore },
+        { provide: OPEN_GROUP, useValue: null },
+      ],
     });
     const fixture = TestBed.createComponent(DrinksPage);
     await fixture.whenStable();

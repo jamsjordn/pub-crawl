@@ -12,7 +12,7 @@ export class LocalDrinkStore extends DrinkStore {
   readonly drinks = this.items.asReadonly();
   readonly storageNotice = computed(() =>
     this.saved()
-      ? 'Saved on this phone only. Nobody else can see your tally.'
+      ? 'Your list is saved on this phone only.'
       : "This browser won't let us save. Your tally will vanish when you close the app.",
   );
 

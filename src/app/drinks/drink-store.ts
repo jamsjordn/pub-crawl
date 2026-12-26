@@ -2,9 +2,8 @@ import { Signal } from '@angular/core';
 import { Drink, DrinkKind } from './drink';
 
 /**
- * Where drinks live. Components inject this class and nothing more specific, so moving from this
- * phone's storage to a shared realtime backend means writing one new subclass and changing the
- * single provider in app.config.ts.
+ * Where this person's drinks live. Components inject this class and nothing more specific. The
+ * group total is separate: see GroupTotal.
  *
  * Writes return promises so a network-backed store can fail; `drinks` is the only read path, and
  * implementations push every change (local or remote) through it.

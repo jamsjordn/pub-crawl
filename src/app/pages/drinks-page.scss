@@ -2,6 +2,27 @@ h1 {
   font: var(--mat-sys-headline-medium);
 }
 
+.group {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border-radius: var(--mat-sys-corner-large);
+  background: var(--mat-sys-surface-container-high);
+
+  h2 {
+    font: var(--mat-sys-title-small);
+  }
+
+  p {
+    font: var(--mat-sys-body-medium);
+  }
+
+  .group-total {
+    font: var(--mat-sys-headline-small);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
 .tiles {
   display: grid;
   grid-template-columns: 1fr 1fr;

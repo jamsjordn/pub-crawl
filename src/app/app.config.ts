@@ -9,8 +9,19 @@ import {
 import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
 import { DrinkStore } from './drinks/drink-store';
+import { FIREBASE_CONFIG } from './drinks/firebase-config';
+import { OPEN_GROUP, OpenGroup } from './drinks/group-connection';
 import { LocalDrinkStore } from './drinks/local-drink-store';
 import { provideIcons } from './ui/icons';
+
+const config = FIREBASE_CONFIG;
+// Firebase is bigger than the rest of the app, so it only loads once the Drinks page needs it.
+const openGroup: OpenGroup | null =
+  config &&
+  (async (night, onUpdate, onLost) => {
+    const { openFirebaseGroup } = await import('./drinks/firebase-group');
+    return openFirebaseGroup(config, night, onUpdate, onLost);
+  });
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -27,7 +38,7 @@ export const appConfig: ApplicationConfig = {
       registrationStrategy: 'registerWithDelay:1500',
     }),
     provideIcons(),
-    // Swap this one line to move drinks to a shared backend.
     { provide: DrinkStore, useClass: LocalDrinkStore },
+    { provide: OPEN_GROUP, useValue: openGroup },
   ],
 };

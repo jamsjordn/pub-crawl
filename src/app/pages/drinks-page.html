@@ -4,6 +4,20 @@
     <p class="muted" aria-live="polite">{{ summary() }}</p>
   </header>
 
+  @if (group.enabled) {
+    <section class="group" aria-labelledby="group-title">
+      <h2 id="group-title">The group today</h2>
+      @if (groupLine(); as line) {
+        <p class="group-total" aria-live="polite">{{ line }}</p>
+        @if (!group.total()?.live) {
+          <p>No signal, so this may be behind.</p>
+        }
+      } @else {
+        <p>Waiting for a signal to get the total.</p>
+      }
+    </section>
+  }
+
   <div class="tiles">
     @for (tile of tiles(); track tile.kind) {
       <button
@@ -78,5 +92,10 @@
     <p class="muted">Tap a drink to start the tally.</p>
   }
 
-  <p class="muted">{{ storageNotice() }}</p>
+  <p class="muted">
+    {{ storageNotice() }}
+    @if (group.enabled) {
+      Only how many of each type goes to the group total, with no names or notes.
+    }
+  </p>
 </div>

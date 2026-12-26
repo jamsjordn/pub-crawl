@@ -1,0 +1,25 @@
+rules_version = '2';
+
+// The group drinks total. Each phone signs in anonymously and keeps one small tally per night:
+// how many of each kind, and nothing about who or what.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /nights/{night}/tallies/{uid} {
+      function isCount(n) {
+        return n is int && n >= 0 && n <= 50;
+      }
+
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && night.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.keys().hasOnly(['beer', 'wine', 'spirits', 'cocktail', 'water'])
+        && request.resource.data.keys().hasAll(['beer', 'wine', 'spirits', 'cocktail', 'water'])
+        && isCount(request.resource.data.beer)
+        && isCount(request.resource.data.wine)
+        && isCount(request.resource.data.spirits)
+        && isCount(request.resource.data.cocktail)
+        && isCount(request.resource.data.water);
+    }
+  }
+}

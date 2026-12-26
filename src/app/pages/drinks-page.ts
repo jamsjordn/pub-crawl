@@ -15,6 +15,7 @@ import {
   countByKind,
 } from '../drinks/drink';
 import { DrinkStore } from '../drinks/drink-store';
+import { GroupTotal } from '../drinks/group-total';
 import { NoteDialog } from '../drinks/note-dialog';
 import { Clock } from '../time/clock';
 import { formatDate, formatTime, nightOf } from '../time/sydney';
@@ -38,6 +39,7 @@ export class DrinksPage {
   });
   private readonly justAddedId = signal<string | null>(null);
 
+  protected readonly group = inject(GroupTotal);
   protected readonly storageNotice = this.store.storageNotice;
   protected readonly draft = signal('');
 
@@ -54,8 +56,12 @@ export class DrinksPage {
   protected readonly summary = computed(() => {
     const drinks = this.tonightsDrinks();
     const waters = drinks.filter((drink) => drink.kind === 'water').length;
-    const others = drinks.length - waters;
-    return `${others} ${others === 1 ? 'drink' : 'drinks'}, ${waters} ${waters === 1 ? 'water' : 'waters'} today`;
+    return `${tallyLine(drinks.length - waters, waters)} today`;
+  });
+
+  protected readonly groupLine = computed(() => {
+    const total = this.group.total();
+    return total && tallyLine(total.drinks, total.waters);
   });
 
   /** The freshly added drink, while it still wants a name. A list so each drink gets a new form. */
@@ -136,6 +142,10 @@ export class DrinksPage {
       this.snackBar.open("That didn't save. Try again.", undefined, { duration: 5000 });
     }
   }
+}
+
+function tallyLine(drinks: number, waters: number): string {
+  return `${drinks} ${drinks === 1 ? 'drink' : 'drinks'}, ${waters} ${waters === 1 ? 'water' : 'waters'}`;
 }
 
 function describe(drink: Drink) {
