@@ -17,6 +17,7 @@ import {
 } from '../drinks/drink';
 import { DrinkStore } from '../drinks/drink-store';
 import { GroupTotal } from '../drinks/group-total';
+import { FIRST_DRINK, NO_SIGNAL, Quote } from './eggs';
 import { NoteDialog } from '../drinks/note-dialog';
 import { Clock } from '../time/clock';
 import { formatDate, formatTime, nightOf } from '../time/sydney';
@@ -46,6 +47,9 @@ export class DrinksPage {
     return this.store.drinks().filter((drink) => nightOf(drink.at) === night);
   });
   private readonly justAddedId = signal<string | null>(null);
+  /** A lyric for the first water or mocktail of the night. */
+  protected readonly addedEgg = signal<Quote | null>(null);
+  protected readonly noSignalEgg = NO_SIGNAL;
 
   protected readonly group = inject(GroupTotal);
   protected readonly storageNotice = this.store.storageNotice;
@@ -103,7 +107,9 @@ export class DrinksPage {
     // A half-typed name belongs to the previous drink; keep it.
     await this.saveDraft();
     await this.attempt(async () => {
+      const first = !this.tonightsDrinks().some((drink) => drink.kind === kind);
       const drink = await this.store.add(kind);
+      this.addedEgg.set((first && FIRST_DRINK[kind]) || null);
       this.justAddedId.set(drink.id);
     });
   }

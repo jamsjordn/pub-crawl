@@ -27,6 +27,9 @@
             No signal right now.
           }
         </p>
+        @if (me.kicked && !me.on) {
+          <p>“{{ bootedEgg.line }}” {{ bootedEgg.by }}</p>
+        }
         <div class="actions">
           <button matButton type="button" (click)="notMe()">Not {{ me.name }}?</button>
           <button
@@ -64,7 +67,7 @@
             @if (list.ready()) {
               Anyone who opens this site can see it.
             } @else {
-              Waiting for a signal.
+              Waiting for a signal. “{{ noSignalEgg.line }}” {{ noSignalEgg.by }}
             }
           </p>
           <div class="actions">

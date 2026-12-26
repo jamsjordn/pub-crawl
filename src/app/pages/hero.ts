@@ -1,4 +1,4 @@
-import { EGGS } from './eggs';
+import { EGGS, LAST_DRINKS } from './eggs';
 import { Stop } from '../data/models';
 import { crawlMoment } from '../time/schedule';
 import { formatCountdown, formatDate, formatSlot, formatTime, nightOf } from '../time/sydney';
@@ -53,6 +53,13 @@ export function hero(stops: readonly Stop[], now: number): Hero {
       };
     }
     case 'after-last':
+      if (now >= Date.parse(`${nightOf(now)}T22:00+11:00`)) {
+        return plain(
+          'Last drinks',
+          `“${LAST_DRINKS.line}”`,
+          `“${LAST_DRINKS.reply}” ${LAST_DRINKS.by}. Get home safe.`,
+        );
+      }
       return plain(
         'What now?',
         `“${EGGS.whatNext.line}”`,

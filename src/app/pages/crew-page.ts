@@ -15,7 +15,7 @@ import { CrawlData } from '../data/crawl-data';
 import { CrewEvent } from '../data/models';
 import { Clock } from '../time/clock';
 import { formatAgo, formatTime } from '../time/sydney';
-import { EGGS } from './eggs';
+import { BACK_AGAIN, EGGS, NO_SIGNAL } from './eggs';
 
 function describe(member: CrewMember, ban: number | null) {
   const times = [
@@ -50,6 +50,8 @@ export class CrewPage {
   protected readonly votes = inject(VoteAction);
 
   protected readonly egg = EGGS.nobodyHere;
+  protected readonly bootedEgg = EGGS.booted;
+  protected readonly noSignalEgg = NO_SIGNAL;
   protected readonly draft = signal(this.list.myName() ?? '');
 
   protected readonly loading = computed(() => this.data.statusState() === 'loading');
@@ -134,10 +136,11 @@ export class CrewPage {
   protected record(name: string, type: CrewEvent['type'], onUndo?: () => void): void {
     const failed = () =>
       this.snackBar.open("That didn't go through. Try again.", undefined, { duration: 5000 });
+    const comeback = type === 'in' && this.list.find(name)?.kicked;
     try {
       const { sent, undo } = this.list.record(name, type);
       const done = this.snackBar.open(
-        `${name} checked ${type}${this.list.live() ? '' : '. Keep the app open until you have signal'}`,
+        `${name} checked ${type}${this.list.live() ? '' : '. Keep the app open until you have signal'}${comeback ? `. “${BACK_AGAIN.line}”` : ''}`,
         'Undo',
         { duration: 8000 },
       );

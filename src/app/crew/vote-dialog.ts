@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
+import { BOOTS } from '../pages/eggs';
 
 /** Closes with true to go ahead. */
 @Component({
@@ -14,6 +15,7 @@ import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
         hour.
       </p>
       <p>The app won't show who voted. You can take your vote back while it's still running.</p>
+      <p>“{{ egg.line }}” {{ egg.by }}</p>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button matButton type="button" [mat-dialog-close]="false">Cancel</button>
@@ -27,5 +29,6 @@ import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
   `,
 })
 export class VoteDialog {
+  protected readonly egg = BOOTS;
   protected readonly name = inject<string>(MAT_DIALOG_DATA);
 }

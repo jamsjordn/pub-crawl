@@ -17,6 +17,7 @@
         <mat-progress-bar mode="indeterminate" aria-label="Loading the group total" />
       } @else {
         <p>Waiting for a signal to get the total.</p>
+        <p>“{{ noSignalEgg.line }}” {{ noSignalEgg.by }}</p>
       }
     </section>
   }
@@ -40,6 +41,9 @@
   @for (added of justAdded(); track added.drink.id) {
     <form class="added" (submit)="$event.preventDefault(); saveDraft()">
       <p class="added-title">{{ added.label }} added at {{ added.time }}</p>
+      @if (addedEgg(); as egg) {
+        <p class="muted">“{{ egg.line }}” {{ egg.by }}</p>
+      }
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>What was it? (optional)</mat-label>
         <input
