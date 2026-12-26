@@ -58,5 +58,6 @@ export class App {
 
   protected refresh(): void {
     void this.data.refresh();
+    this.update.check();
   }
 }

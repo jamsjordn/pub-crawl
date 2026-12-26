@@ -24,10 +24,17 @@ export class AppUpdate {
       .subscribe(() => this.isReady.set(true));
     this.document.addEventListener('visibilitychange', () => {
       if (this.document.visibilityState === 'visible') {
-        // Rejects when offline, which is no news.
-        this.updates.checkForUpdate().catch(() => undefined);
+        this.check();
       }
     });
+  }
+
+  /** Looks for a new version now. `ready` turns true once one has downloaded. */
+  check(): void {
+    if (this.updates.isEnabled) {
+      // Rejects when offline, which is no news.
+      this.updates.checkForUpdate().catch(() => undefined);
+    }
   }
 
   /** A reload is enough: the service worker serves the newest version to a fresh page. */
