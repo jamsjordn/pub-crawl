@@ -1,0 +1,45 @@
+<div class="page">
+  <header>
+    <h1>The crew</h1>
+    @if (groups().length > 0 && updated()) {
+      <p class="muted">{{ updated() }}</p>
+    }
+  </header>
+
+  @for (group of groups(); track group.id) {
+    <section [attr.aria-labelledby]="'crew-' + group.id">
+      <h2 class="section-title" [id]="'crew-' + group.id">
+        {{ group.title }} ({{ group.members.length }})
+      </h2>
+      <ul [class]="group.id">
+        @for (member of group.members; track member.id) {
+          <li>
+            <span class="avatar" aria-hidden="true">{{ member.initial }}</span>
+            <div>
+              <p class="name">{{ member.name }}</p>
+              @for (line of member.times; track $index) {
+                <p class="muted">{{ line }}</p>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  } @empty {
+    @if (loaded()) {
+      <section class="empty">
+        <mat-icon svgIcon="groups" />
+        <h2>No one's checked in yet</h2>
+        <p>Message the organiser when you arrive and your name will show up here.</p>
+      </section>
+    } @else if (loading()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Loading the crew" />
+    } @else {
+      <section class="empty">
+        <mat-icon svgIcon="cloud_off" />
+        <h2>Can't get the crew list</h2>
+        <p>We'll keep trying. Look up, they're probably at the bar.</p>
+      </section>
+    }
+  }
+</div>

@@ -1,0 +1,75 @@
+h1 {
+  font: var(--mat-sys-headline-medium);
+}
+
+.stop {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 0 0 32px 32px;
+
+  // Rail
+  &::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    bottom: -10px;
+    left: 7px;
+    width: 2px;
+    background: var(--mat-sys-outline-variant);
+  }
+
+  // Dot
+  &::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 0;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--mat-sys-primary);
+    border-radius: 50%;
+    background: var(--mat-sys-surface);
+  }
+}
+
+.done::after,
+.current::after {
+  background: var(--mat-sys-primary);
+}
+
+.time {
+  display: flex;
+  gap: 8px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-large);
+
+  strong {
+    color: var(--mat-sys-primary);
+    font-weight: 700;
+  }
+}
+
+h2 {
+  font: var(--mat-sys-title-large);
+}
+
+.directions {
+  justify-self: start;
+  min-height: 48px;
+  margin-top: 8px;
+}
+
+.open-end {
+  padding-bottom: 0;
+
+  &::before {
+    display: none;
+  }
+
+  &::after {
+    top: 6px;
+    border-color: var(--mat-sys-outline);
+    border-style: dashed;
+  }
+}

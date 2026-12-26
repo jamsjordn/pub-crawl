@@ -1,0 +1,96 @@
+h1 {
+  font: var(--mat-sys-headline-medium);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.tile {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template: 'icon count' 1fr 'label label' auto / 1fr auto;
+  align-items: start;
+  min-height: 96px;
+  padding: 16px;
+  border: 0;
+  border-radius: var(--mat-sys-corner-large);
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+
+  mat-icon {
+    grid-area: icon;
+  }
+}
+
+.tile-label {
+  grid-area: label;
+  font: var(--mat-sys-title-medium);
+}
+
+.tile-count {
+  grid-area: count;
+  font: var(--mat-sys-headline-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.water {
+  grid-column: 1 / -1;
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+}
+
+.added {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--mat-sys-corner-large);
+  background: var(--mat-sys-surface-container-high);
+}
+
+.added-title {
+  font: var(--mat-sys-title-small);
+}
+
+.added-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+
+  button {
+    min-height: 48px;
+  }
+}
+
+li {
+  display: flex;
+  align-items: center;
+  min-height: 72px;
+
+  & + & {
+    border-top: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  > mat-icon {
+    flex: none;
+    margin-right: 16px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.what {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font: var(--mat-sys-body-large);
+  overflow-wrap: anywhere;
+}

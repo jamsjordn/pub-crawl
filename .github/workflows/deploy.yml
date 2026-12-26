@@ -1,0 +1,92 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  # The path the site is served from. Change to / when moving to a custom domain.
+  BASE_HREF: /pub-crawl/
+
+permissions: {}
+
+# One deploy at a time. While one runs, GitHub keeps only the newest waiting run, and every run
+# checks out the tip of main, so a burst of check-ins always finishes on the latest data.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Check the data files
+        run: |
+          jq -e '.stops | type == "array"' data/itinerary.json > /dev/null
+          jq -e '.people | type == "array"' data/status.json > /dev/null
+
+      # Everything tracked except data and docs counts as an input to the app.
+      - name: Fingerprint the app
+        id: app
+        run: echo "hash=$(git ls-files -s -- . ':(exclude)data' ':(exclude)*.md' | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Look for an existing build
+        id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: dist/pub-crawl/browser
+          key: app-${{ steps.app.outputs.hash }}
+
+      - uses: actions/setup-node@v7
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Test and build the app
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          npm ci
+          npm test -- --watch=false
+          npm run build -- --base-href "$BASE_HREF"
+
+      - name: Save the build
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: dist/pub-crawl/browser
+          key: app-${{ steps.app.outputs.hash }}
+
+      - name: Add the current data
+        run: |
+          rm -rf dist/pub-crawl/browser/data
+          mkdir dist/pub-crawl/browser/data
+          cp data/*.json dist/pub-crawl/browser/data/
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/pub-crawl/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

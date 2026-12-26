@@ -1,0 +1,146 @@
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatRipple } from '@angular/material/core';
+import { MatDialog } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import {
+  DRINK_ICONS,
+  DRINK_KINDS,
+  DRINK_LABELS,
+  Drink,
+  DrinkKind,
+  countByKind,
+} from '../drinks/drink';
+import { DrinkStore } from '../drinks/drink-store';
+import { NoteDialog } from '../drinks/note-dialog';
+import { Clock } from '../time/clock';
+import { formatDate, formatTime, nightOf } from '../time/sydney';
+
+@Component({
+  selector: 'app-drinks-page',
+  imports: [MatButtonModule, MatFormFieldModule, MatIcon, MatInputModule, MatRipple],
+  templateUrl: './drinks-page.html',
+  styleUrl: './drinks-page.scss',
+})
+export class DrinksPage {
+  private readonly store = inject(DrinkStore);
+  private readonly clock = inject(Clock);
+  private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
+
+  private readonly tonight = computed(() => nightOf(this.clock.now()));
+  private readonly tonightsDrinks = computed(() => {
+    const night = this.tonight();
+    return this.store.drinks().filter((drink) => nightOf(drink.at) === night);
+  });
+  private readonly justAddedId = signal<string | null>(null);
+
+  protected readonly storageNotice = this.store.storageNotice;
+  protected readonly draft = signal('');
+
+  protected readonly tiles = computed(() => {
+    const counts = countByKind(this.tonightsDrinks());
+    return DRINK_KINDS.map((kind) => ({
+      kind,
+      label: DRINK_LABELS[kind],
+      icon: DRINK_ICONS[kind],
+      count: counts[kind],
+    }));
+  });
+
+  protected readonly summary = computed(() => {
+    const drinks = this.tonightsDrinks();
+    const waters = drinks.filter((drink) => drink.kind === 'water').length;
+    const others = drinks.length - waters;
+    return `${others} ${others === 1 ? 'drink' : 'drinks'}, ${waters} ${waters === 1 ? 'water' : 'waters'} today`;
+  });
+
+  /** The freshly added drink, while it still wants a name. */
+  protected readonly justAdded = computed(() => {
+    const drink = this.store.drinks().find((item) => item.id === this.justAddedId());
+    return drink && describe(drink);
+  });
+
+  /** Newest first, split by night. */
+  protected readonly history = computed(() => {
+    const nights = new Map<string, ReturnType<typeof describe>[]>();
+    for (const drink of [...this.store.drinks()].reverse()) {
+      const night = nightOf(drink.at);
+      nights.set(night, [...(nights.get(night) ?? []), describe(drink)]);
+    }
+    return [...nights].map(([night, drinks]) => ({
+      night,
+      title: night === this.tonight() ? 'Today' : formatDate(Date.parse(`${night}T12:00+11:00`)),
+      drinks,
+    }));
+  });
+
+  constructor() {
+    // Switching tabs mid-note shouldn't lose it.
+    inject(DestroyRef).onDestroy(() => void this.saveDraft());
+  }
+
+  protected async add(kind: DrinkKind): Promise<void> {
+    // A half-typed name belongs to the previous drink; keep it.
+    await this.saveDraft();
+    await this.attempt(async () => {
+      const drink = await this.store.add(kind);
+      this.justAddedId.set(drink.id);
+    });
+  }
+
+  protected async saveDraft(): Promise<void> {
+    const id = this.justAddedId();
+    const note = this.draft().trim();
+    this.justAddedId.set(null);
+    this.draft.set('');
+    if (id && note) {
+      await this.attempt(() => this.store.setNote(id, note));
+    }
+  }
+
+  protected edit(drink: Drink): void {
+    this.dialog
+      .open<NoteDialog, Drink, string>(NoteDialog, { data: drink, width: '400px' })
+      .afterClosed()
+      .subscribe((note) => {
+        if (note !== undefined) {
+          void this.attempt(() => this.store.setNote(drink.id, note));
+        }
+      });
+  }
+
+  protected async remove(drink: Drink): Promise<void> {
+    await this.attempt(async () => {
+      await this.store.remove(drink.id);
+      if (drink.id === this.justAddedId()) {
+        this.justAddedId.set(null);
+        this.draft.set('');
+      }
+      this.snackBar
+        .open(`${DRINK_LABELS[drink.kind]} deleted`, 'Undo', { duration: 8000 })
+        .onAction()
+        .subscribe(() => void this.attempt(() => this.store.restore(drink)));
+    });
+  }
+
+  private async attempt(change: () => Promise<void>): Promise<void> {
+    try {
+      await change();
+    } catch {
+      this.snackBar.open("That didn't save. Try again.", undefined, { duration: 5000 });
+    }
+  }
+}
+
+function describe(drink: Drink) {
+  return {
+    drink,
+    label: DRINK_LABELS[drink.kind],
+    icon: DRINK_ICONS[drink.kind],
+    time: formatTime(drink.at),
+  };
+}

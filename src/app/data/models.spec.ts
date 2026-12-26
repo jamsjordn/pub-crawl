@@ -1,0 +1,67 @@
+import { directionsUrl } from './maps';
+import { parseItinerary, parseStatus } from './models';
+import itinerary from '../../../data/itinerary.json';
+import status from '../../../data/status.json';
+
+const goodStop = {
+  id: 'a',
+  name: 'A',
+  start: '2026-12-27T13:00:00+11:00',
+  end: '2026-12-27T14:00:00+11:00',
+  address: '1 Test St',
+  status: 'confirmed',
+};
+
+describe('data files', () => {
+  it('ships an itinerary and status the app can read in full', () => {
+    expect(parseItinerary(itinerary)?.stops.length).toBe(itinerary.stops.length);
+    expect(parseStatus(status)?.people.length).toBe(status.people.length);
+  });
+
+  it('sorts stops and skips broken ones', () => {
+    const earlier = { ...goodStop, id: 'b', start: '2026-12-27T12:00:00+11:00' };
+    const backwards = { ...goodStop, end: '2026-12-27T11:00:00+11:00' };
+    const parsed = parseItinerary({ stops: [goodStop, null, backwards, earlier] });
+    expect(parsed?.stops.map((stop) => stop.id)).toEqual(['b', 'a']);
+  });
+
+  it('treats an unknown status as unconfirmed', () => {
+    expect(parseItinerary({ stops: [{ ...goodStop, status: 'yep' }] })?.stops[0].status).toBe('tbc');
+  });
+
+  it('rejects files that are unusable as a whole', () => {
+    for (const bad of [null, [], 'x', {}, { stops: {} }, { stops: [{}] }]) {
+      expect(parseItinerary(bad)).toBeNull();
+    }
+    for (const bad of [null, {}, { people: null }]) {
+      expect(parseStatus(bad)).toBeNull();
+    }
+  });
+
+  it('skips bad people and events, and treats a blank banner as none', () => {
+    const parsed = parseStatus({
+      updatedAt: 'whenever',
+      banner: '  ',
+      people: [
+        {
+          name: 'Test Person',
+          log: [
+            { at: 'x', type: 'in' },
+            { at: '2026-12-27T12:00:00+11:00', type: 'in' },
+          ],
+        },
+        { id: 'nameless' },
+        7,
+      ],
+    });
+    expect(parsed).toMatchObject({ updatedAt: null, banner: null });
+    expect(parsed?.people).toHaveLength(1);
+    expect(parsed?.people[0].log).toHaveLength(1);
+  });
+
+  it('encodes directions links', () => {
+    expect(directionsUrl({ name: 'Beer & Leisure', address: '1 Test St' })).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=Beer%20%26%20Leisure%2C%201%20Test%20St',
+    );
+  });
+});

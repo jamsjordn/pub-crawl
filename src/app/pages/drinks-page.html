@@ -1,0 +1,82 @@
+<div class="page">
+  <header>
+    <h1>Your drinks</h1>
+    <p class="muted" aria-live="polite">{{ summary() }}</p>
+  </header>
+
+  <div class="tiles">
+    @for (tile of tiles(); track tile.kind) {
+      <button
+        type="button"
+        matRipple
+        [class]="'tile ' + tile.kind"
+        [attr.aria-label]="'Add ' + tile.label + ', ' + tile.count + ' so far today'"
+        (click)="add(tile.kind)"
+      >
+        <mat-icon [svgIcon]="tile.icon" />
+        <span class="tile-label">{{ tile.label }}</span>
+        <span class="tile-count">{{ tile.count }}</span>
+      </button>
+    }
+  </div>
+
+  @if (justAdded(); as added) {
+    <form class="added" (submit)="$event.preventDefault(); saveDraft()">
+      <p class="added-title">{{ added.label }} added at {{ added.time }}</p>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>What was it? (optional)</mat-label>
+        <input
+          matInput
+          maxlength="120"
+          autocomplete="off"
+          enterkeyhint="done"
+          [value]="draft()"
+          (input)="draft.set($any($event.target).value)"
+        />
+      </mat-form-field>
+      <div class="added-actions">
+        <button matButton type="button" (click)="remove(added.drink)">Remove</button>
+        <button matButton="filled" type="submit">Done</button>
+      </div>
+    </form>
+  }
+
+  @for (group of history(); track group.night) {
+    <section>
+      <h2 class="section-title">{{ group.title }}</h2>
+      <ul>
+        @for (item of group.drinks; track item.drink.id) {
+          <li>
+            <mat-icon [svgIcon]="item.icon" />
+            <div class="what">
+              <p class="name">{{ item.drink.note || item.label }}</p>
+              <p class="muted">
+                {{ item.drink.note ? item.label + ', ' + item.time : item.time }}
+              </p>
+            </div>
+            <button
+              matIconButton
+              type="button"
+              [attr.aria-label]="'Edit ' + (item.drink.note || item.label) + ', ' + item.time"
+              (click)="edit(item.drink)"
+            >
+              <mat-icon svgIcon="edit" />
+            </button>
+            <button
+              matIconButton
+              type="button"
+              [attr.aria-label]="'Delete ' + (item.drink.note || item.label) + ', ' + item.time"
+              (click)="remove(item.drink)"
+            >
+              <mat-icon svgIcon="delete" />
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  } @empty {
+    <p class="muted">Tap a drink to start the tally.</p>
+  }
+
+  <p class="muted">{{ storageNotice() }}</p>
+</div>

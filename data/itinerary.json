@@ -1,0 +1,21 @@
+{
+  "stops": [
+    {
+      "id": "batch-brewing",
+      "name": "Batch Brewing Co",
+      "start": "2026-12-27T12:00:00+11:00",
+      "end": "2026-12-27T12:30:00+11:00",
+      "address": "44 Sydenham Rd, Marrickville NSW 2204",
+      "status": "confirmed"
+    },
+    {
+      "id": "bob-hawke",
+      "name": "The Bob Hawke Beer & Leisure Centre",
+      "start": "2026-12-27T13:00:00+11:00",
+      "end": "2026-12-27T14:00:00+11:00",
+      "address": "Marrickville NSW",
+      "note": "Not booked, walk-in",
+      "status": "tbc"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+<div class="page">
+  @if (plan(); as plan) {
+    <header>
+      <h1>The plan</h1>
+      @if (plan.date) {
+        <p class="muted">{{ plan.date }}. All times are Sydney time.</p>
+      }
+    </header>
+
+    <ol class="timeline">
+      @for (stop of plan.stops; track stop.id) {
+        <li [class]="'stop ' + stop.state" [attr.aria-current]="stop.state === 'current' || null">
+          <p class="time">
+            {{ stop.time }}
+            @if (stop.state === 'current') {
+              <strong>On now</strong>
+            } @else if (stop.state === 'done') {
+              <span>Done</span>
+            }
+          </p>
+          <h2>{{ stop.name }}</h2>
+          @if (stop.status === 'tbc') {
+            <p><span class="tbc">To be confirmed</span></p>
+          }
+          @if (stop.note) {
+            <p class="muted">{{ stop.note }}</p>
+          }
+          @if (stop.address) {
+            <p class="muted">{{ stop.address }}</p>
+          }
+          <a
+            matButton="tonal"
+            class="directions"
+            target="_blank"
+            rel="noopener"
+            [href]="stop.directions"
+            [attr.aria-label]="'Directions to ' + stop.name"
+          >
+            <mat-icon svgIcon="directions" />
+            Directions
+          </a>
+        </li>
+      }
+      <li class="stop open-end">
+        <h2>The rest is unwritten</h2>
+        <p class="muted">No plans after this. Suggestions welcome, good ones preferred.</p>
+      </li>
+    </ol>
+  } @else if (loading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading the plan" />
+  } @else {
+    <section class="empty">
+      <mat-icon svgIcon="cloud_off" />
+      <h2>Can't get the plan</h2>
+      <p>We'll keep trying. It'll appear as soon as you're back in range.</p>
+    </section>
+  }
+</div>

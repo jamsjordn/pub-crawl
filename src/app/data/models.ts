@@ -1,0 +1,118 @@
+import { parseInstant } from '../time/sydney';
+
+export type StopStatus = 'confirmed' | 'tbc';
+
+export interface Stop {
+  readonly id: string;
+  readonly name: string;
+  readonly start: number;
+  readonly end: number;
+  readonly address: string;
+  readonly note: string | null;
+  readonly status: StopStatus;
+}
+
+export interface Itinerary {
+  /** Sorted by start time. */
+  readonly stops: readonly Stop[];
+}
+
+export interface CrewEvent {
+  readonly at: number;
+  readonly type: 'in' | 'out';
+}
+
+export interface Person {
+  readonly id: string;
+  readonly name: string;
+  readonly log: readonly CrewEvent[];
+}
+
+export interface CrawlStatus {
+  readonly updatedAt: number | null;
+  readonly banner: string | null;
+  readonly people: readonly Person[];
+}
+
+type Json = Record<string, unknown>;
+
+function isObject(value: unknown): value is Json {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function text(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
+}
+
+function compact<T>(items: readonly (T | null)[]): T[] {
+  return items.filter((item): item is T => item !== null);
+}
+
+function parseStop(raw: unknown): Stop | null {
+  if (!isObject(raw)) {
+    return null;
+  }
+  const name = text(raw['name']);
+  const start = parseInstant(raw['start']);
+  const end = parseInstant(raw['end']);
+  if (name === null || start === null || end === null || end <= start) {
+    return null;
+  }
+  return {
+    id: text(raw['id']) ?? `${name}-${start}`,
+    name,
+    start,
+    end,
+    address: text(raw['address']) ?? '',
+    note: text(raw['note']),
+    // Anything we don't recognise is treated as unconfirmed, the safer assumption.
+    status: raw['status'] === 'confirmed' ? 'confirmed' : 'tbc',
+  };
+}
+
+function parseEvent(raw: unknown): CrewEvent | null {
+  if (!isObject(raw)) {
+    return null;
+  }
+  const at = parseInstant(raw['at']);
+  const type = raw['type'];
+  return at !== null && (type === 'in' || type === 'out') ? { at, type } : null;
+}
+
+function parsePerson(raw: unknown): Person | null {
+  if (!isObject(raw)) {
+    return null;
+  }
+  const name = text(raw['name']);
+  if (name === null) {
+    return null;
+  }
+  const log = Array.isArray(raw['log']) ? compact(raw['log'].map(parseEvent)) : [];
+  return { id: text(raw['id']) ?? name, name, log };
+}
+
+/**
+ * These files are edited by hand on a phone, so one bad entry is skipped rather than sinking the
+ * lot. Null means the file as a whole is unusable and the last good copy should stay up.
+ */
+export function parseItinerary(raw: unknown): Itinerary | null {
+  if (!isObject(raw) || !Array.isArray(raw['stops'])) {
+    return null;
+  }
+  const stops = compact(raw['stops'].map(parseStop));
+  if (stops.length === 0 && raw['stops'].length > 0) {
+    return null;
+  }
+  return { stops: stops.sort((a, b) => a.start - b.start) };
+}
+
+export function parseStatus(raw: unknown): CrawlStatus | null {
+  if (!isObject(raw) || !Array.isArray(raw['people'])) {
+    return null;
+  }
+  return {
+    updatedAt: parseInstant(raw['updatedAt']),
+    banner: text(raw['banner']),
+    people: compact(raw['people'].map(parsePerson)),
+  };
+}
