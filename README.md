@@ -45,16 +45,17 @@ Times are ISO 8601 with Sydney's summer offset: `2026-12-27T13:00:00+11:00`.
 
 ### `data/itinerary.json`
 
-A `stops` list. Each stop has:
+A `stops` list, in visiting order. Each stop has:
 
-| Field          | Notes                                                    |
-| -------------- | -------------------------------------------------------- |
-| `id`           | Unique, any text                                         |
-| `name`         | Venue name. Used with `address` for the Google Maps link |
-| `start`, `end` | Date-times as above. Order in the file doesn't matter    |
-| `address`      | Text                                                     |
-| `note`         | Optional text                                            |
-| `status`       | `"confirmed"` or `"tbc"`                                 |
+| Field          | Notes                                                                                                          |
+| -------------- | -------------------------------------------------------------------------------------------------------------- |
+| `id`           | Unique, any text                                                                                               |
+| `name`         | Venue name. Used with `address` for the Google Maps link                                                       |
+| `start`, `end` | Optional date-times as above. No `start` shows "Time to be confirmed"; no `end` runs until the next timed stop |
+| `approx`       | Optional. `true` shows the times as "About"                                                                    |
+| `address`      | Text                                                                                                           |
+| `note`         | Optional text                                                                                                  |
+| `status`       | `"confirmed"` or `"tbc"`                                                                                       |
 
 ### If you make a typo
 

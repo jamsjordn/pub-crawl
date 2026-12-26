@@ -9,24 +9,52 @@ export type CrawlMoment =
   | { readonly phase: 'after-last'; readonly last: Stop }
   | { readonly phase: 'over' };
 
+export type StopState = 'done' | 'current' | 'upcoming';
+
+/** The last stop whose start has passed. Stops without a time can't be it. */
+function lastStarted(stops: readonly Stop[], now: number): number {
+  return stops.findLastIndex((stop) => stop.start !== null && stop.start <= now);
+}
+
+/** The night isn't over until 5 am, plan or no plan. Never over while nothing has a time. */
+function isOver(stops: readonly Stop[], now: number): boolean {
+  const last = stops.findLast((stop) => stop.start !== null);
+  return !!last && last.start !== null && nightOf(now) > nightOf(last.start);
+}
+
 /**
- * Where the crawl is up to. Expects stops sorted by start. A stop includes its start instant and
- * excludes its end; if two overlap, the later-starting one wins.
+ * Where the crawl is up to. Stops are in visiting order and may not have times yet. A stop includes
+ * its start instant and excludes its end; without an end it runs until the next one starts.
  */
 export function crawlMoment(stops: readonly Stop[], now: number): CrawlMoment {
   if (stops.length === 0) {
     return { phase: 'no-plan' };
   }
-  const next = stops.find((stop) => stop.start > now) ?? null;
-  const current = stops.findLast((stop) => stop.start <= now && now < stop.end);
-  if (current) {
-    return { phase: 'at-stop', stop: current, next };
+  if (isOver(stops, now)) {
+    return { phase: 'over' };
   }
-  const previous = stops.findLast((stop) => stop.end <= now);
-  if (next) {
-    return previous ? { phase: 'between', previous, next } : { phase: 'before', next };
+  const index = lastStarted(stops, now);
+  const next = stops.at(index + 1) ?? null;
+  if (index === -1) {
+    return { phase: 'before', next: stops[0] };
   }
-  const last = stops[stops.length - 1];
-  // The night isn't over until 5 am, plan or no plan.
-  return nightOf(now) > nightOf(last.start) ? { phase: 'over' } : { phase: 'after-last', last };
+  const latest = stops[index];
+  if (latest.end === null || now < latest.end) {
+    return { phase: 'at-stop', stop: latest, next };
+  }
+  return next
+    ? { phase: 'between', previous: latest, next }
+    : { phase: 'after-last', last: latest };
+}
+
+export function stopState(stops: readonly Stop[], index: number, now: number): StopState {
+  const latest = lastStarted(stops, now);
+  if (index < latest || isOver(stops, now)) {
+    return 'done';
+  }
+  if (index > latest) {
+    return 'upcoming';
+  }
+  const { end } = stops[index];
+  return end === null || now < end ? 'current' : 'done';
 }

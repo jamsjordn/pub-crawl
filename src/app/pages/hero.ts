@@ -1,7 +1,7 @@
 import { EGGS } from './eggs';
 import { Stop } from '../data/models';
 import { crawlMoment } from '../time/schedule';
-import { formatCountdown, formatDate, formatTime, nightOf } from '../time/sydney';
+import { formatCountdown, formatDate, formatSlot, formatTime, nightOf } from '../time/sydney';
 
 export interface Hero {
   readonly eyebrow: string;
@@ -22,26 +22,36 @@ export function hero(stops: readonly Stop[], now: number): Hero {
     case 'before':
     case 'between': {
       const { next } = moment;
-      const following = stops.find((stop) => stop.start > next.start);
-      const day = nightOf(next.start) === nightOf(now) ? '' : `${formatDate(next.start)}, `;
+      const following = stops.at(stops.indexOf(next) + 1);
+      const day =
+        next.start === null || nightOf(next.start) === nightOf(now)
+          ? ''
+          : `${formatDate(next.start)}, `;
       return {
         eyebrow: moment.phase === 'before' ? 'First stop' : 'Next stop',
         title: next.name,
-        countdown: { label: 'Starts in', value: formatCountdown(next.start - now) },
-        detail: `${day}${formatTime(next.start)} to ${formatTime(next.end)}`,
+        countdown:
+          next.start === null
+            ? null
+            : { label: 'Starts in', value: formatCountdown(next.start - now) },
+        detail: day ? `${day}${lowerFirst(formatSlot(next))}` : formatSlot(next),
         stop: next,
         then: thenLine(following),
       };
     }
-    case 'at-stop':
+    case 'at-stop': {
+      const { end } = moment.stop;
       return {
         eyebrow: 'Now at',
         title: moment.stop.name,
-        countdown: { label: 'Time left here', value: formatCountdown(moment.stop.end - now) },
-        detail: `Until ${formatTime(moment.stop.end)}`,
+        countdown:
+          end === null ? null : { label: 'Time left here', value: formatCountdown(end - now) },
+        detail:
+          end === null ? formatSlot(moment.stop) : `Until ${about(moment.stop)}${formatTime(end)}`,
         stop: moment.stop,
         then: thenLine(moment.next),
       };
+    }
     case 'after-last':
       return plain(
         'What now?',
@@ -62,5 +72,18 @@ function plain(eyebrow: string, title: string, detail: string): Hero {
 }
 
 function thenLine(next: Stop | null | undefined): string {
-  return next ? `Then ${next.name} at ${formatTime(next.start)}` : 'Then nothing planned';
+  if (!next) {
+    return 'Then nothing planned';
+  }
+  return next.start === null
+    ? `Then ${next.name}`
+    : `Then ${next.name} at ${about(next)}${formatTime(next.start)}`;
+}
+
+function about(stop: Stop): string {
+  return stop.approx ? 'about ' : '';
+}
+
+function lowerFirst(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
 }

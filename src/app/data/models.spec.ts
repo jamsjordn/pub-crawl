@@ -18,11 +18,28 @@ describe('data files', () => {
     expect(parseStatus(status)?.people.length).toBe(status.people.length);
   });
 
-  it('sorts stops and skips broken ones', () => {
-    const earlier = { ...goodStop, id: 'b', start: '2026-12-27T12:00:00+11:00' };
-    const backwards = { ...goodStop, end: '2026-12-27T11:00:00+11:00' };
-    const parsed = parseItinerary({ stops: [goodStop, null, backwards, earlier] });
-    expect(parsed?.stops.map((stop) => stop.id)).toEqual(['b', 'a']);
+  it('keeps stops in file order and skips broken ones', () => {
+    const second = { ...goodStop, id: 'b', start: '2026-12-27T12:00:00+11:00' };
+    const parsed = parseItinerary({ stops: [goodStop, null, { id: 'nameless' }, second] });
+    expect(parsed?.stops.map((stop) => stop.id)).toEqual(['a', 'b']);
+  });
+
+  it('keeps stops with no times, and drops ends that make no sense', () => {
+    const parsed = parseItinerary({
+      stops: [
+        { name: 'Untimed' },
+        { ...goodStop, end: undefined },
+        { ...goodStop, end: '2026-12-27T11:00:00+11:00' },
+        { ...goodStop, start: 'later' },
+      ],
+    });
+    const start = Date.parse(goodStop.start);
+    expect(parsed?.stops.map((stop) => [stop.start, stop.end])).toEqual([
+      [null, null],
+      [start, null],
+      [start, null],
+      [null, null],
+    ]);
   });
 
   it('treats an unknown status as unconfirmed', () => {

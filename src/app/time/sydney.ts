@@ -34,6 +34,23 @@ export function formatTime(at: number): string {
     .toLowerCase();
 }
 
+interface Slot {
+  readonly start: number | null;
+  readonly end: number | null;
+  readonly approx: boolean;
+}
+
+/** "1:00 pm to 2:00 pm", "About 1:00 pm to 2:00 pm", "From 1:00 pm" or "Time to be confirmed" */
+export function formatSlot({ start, end, approx }: Slot): string {
+  if (start === null) {
+    return 'Time to be confirmed';
+  }
+  if (end === null) {
+    return `From ${approx ? 'about ' : ''}${formatTime(start)}`;
+  }
+  return `${approx ? 'About ' : ''}${formatTime(start)} to ${formatTime(end)}`;
+}
+
 /** "Sunday 27 December" */
 export function formatDate(at: number): string {
   return dateFormat.format(at).replace(',', '');

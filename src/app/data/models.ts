@@ -5,15 +5,19 @@ export type StopStatus = 'confirmed' | 'tbc';
 export interface Stop {
   readonly id: string;
   readonly name: string;
-  readonly start: number;
-  readonly end: number;
+  /** Null until a time is set. */
+  readonly start: number | null;
+  /** Null when it's open-ended, and always when there's no start. */
+  readonly end: number | null;
+  /** The times are a rough guide. */
+  readonly approx: boolean;
   readonly address: string;
   readonly note: string | null;
   readonly status: StopStatus;
 }
 
 export interface Itinerary {
-  /** Sorted by start time. */
+  /** In visiting order, as listed in the file. */
   readonly stops: readonly Stop[];
 }
 
@@ -59,14 +63,16 @@ function parseStop(raw: unknown): Stop | null {
   const name = text(raw['name']);
   const start = parseInstant(raw['start']);
   const end = parseInstant(raw['end']);
-  if (name === null || start === null || end === null || end <= start) {
+  if (name === null) {
     return null;
   }
   return {
-    id: text(raw['id']) ?? `${name}-${start}`,
+    id: text(raw['id']) ?? name,
     name,
     start,
-    end,
+    // An end that makes no sense is worse than none.
+    end: start !== null && end !== null && end > start ? end : null,
+    approx: raw['approx'] === true,
     address: text(raw['address']) ?? '',
     note: text(raw['note']),
     // Anything we don't recognise is treated as unconfirmed, the safer assumption.
@@ -107,7 +113,7 @@ export function parseItinerary(raw: unknown): Itinerary | null {
   if (stops.length === 0 && raw['stops'].length > 0) {
     return null;
   }
-  return { stops: stops.sort((a, b) => a.start - b.start) };
+  return { stops };
 }
 
 export function parseStatus(raw: unknown): CrawlStatus | null {

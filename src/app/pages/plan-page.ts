@@ -5,7 +5,8 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { CrawlData } from '../data/crawl-data';
 import { directionsUrl } from '../data/maps';
 import { Clock } from '../time/clock';
-import { formatDate, formatTime } from '../time/sydney';
+import { stopState } from '../time/schedule';
+import { formatDate, formatSlot } from '../time/sydney';
 import { EGGS } from './eggs';
 
 @Component({
@@ -27,14 +28,14 @@ export class PlanPage {
       return null;
     }
     const now = this.clock.now();
-    const first = itinerary.stops.at(0);
+    const first = itinerary.stops.find((stop) => stop.start !== null)?.start ?? null;
     return {
-      date: first ? formatDate(first.start) : null,
-      stops: itinerary.stops.map((stop) => ({
+      date: first === null ? null : formatDate(first),
+      stops: itinerary.stops.map((stop, index) => ({
         ...stop,
-        time: `${formatTime(stop.start)} to ${formatTime(stop.end)}`,
+        time: formatSlot(stop),
         directions: directionsUrl(stop),
-        state: now >= stop.end ? 'done' : now >= stop.start ? 'current' : 'upcoming',
+        state: stopState(itinerary.stops, index, now),
       })),
     };
   });
