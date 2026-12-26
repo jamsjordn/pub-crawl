@@ -17,18 +17,19 @@ import { Clock } from '../time/clock';
 import { formatAgo, formatTime } from '../time/sydney';
 import { EGGS } from './eggs';
 
-function describe(member: CrewMember) {
+function describe(member: CrewMember, ban: number | null) {
   const times = [
     member.arrivedAt === null ? null : `Arrived ${formatTime(member.arrivedAt)}`,
     ...member.gaps.map((gap) => `Away ${formatTime(gap.from)} to ${formatTime(gap.to)}`),
     member.leftAt === null
       ? null
-      : `${member.kicked ? 'Voted off' : 'Left'} ${formatTime(member.leftAt)}`,
+      : `${member.kicked ? 'Booted' : 'Left'} ${formatTime(member.leftAt)}`,
   ].filter((line) => line !== null);
   return {
     id: member.id,
     name: member.name,
     on: member.on,
+    ban,
     initial: Array.from(member.name)[0].toUpperCase(),
     times,
   };
@@ -56,10 +57,18 @@ export class CrewPage {
 
   protected readonly groups = computed(() => {
     const crew = this.list.crew();
+    const show = (member: CrewMember) => describe(member, this.list.bootedUntil(member));
     return [
-      { id: 'on', title: 'On the crawl', members: crew.on.map(describe) },
-      { id: 'left', title: 'Left', members: crew.left.map(describe) },
+      { id: 'on', title: 'On the crawl', members: crew.on.map(show) },
+      { id: 'left', title: 'Left', members: crew.left.map(show) },
     ].filter((group) => group.members.length > 0);
+  });
+
+  /** When this phone's owner can come back after being booted. */
+  protected readonly myBan = computed(() => {
+    const me = this.list.me();
+    const until = me && this.list.bootedUntil(me);
+    return until && formatTime(until);
   });
 
   protected readonly updated = computed(() => {
@@ -83,7 +92,9 @@ export class CrewPage {
       return;
     }
     this.list.setMe(name);
-    this.record(name, 'in', () => this.list.setMe(before));
+    if (!this.barred(name)) {
+      this.record(name, 'in', () => this.list.setMe(before));
+    }
   }
 
   protected notMe(): void {
@@ -103,10 +114,21 @@ export class CrewPage {
         this.list.addMate(name);
         if (this.list.find(name)?.on) {
           this.snackBar.open(`${name} is already on the crawl.`, undefined, { duration: 6000 });
-        } else {
+        } else if (!this.barred(name)) {
           this.record(name, 'in');
         }
       });
+  }
+
+  private barred(name: string): boolean {
+    const member = this.list.find(name);
+    const until = member && this.list.bootedUntil(member);
+    if (until) {
+      this.snackBar.open(`🥾 ${name} is booted until ${formatTime(until)}.`, undefined, {
+        duration: 6000,
+      });
+    }
+    return !!until;
   }
 
   protected record(name: string, type: CrewEvent['type'], onUndo?: () => void): void {

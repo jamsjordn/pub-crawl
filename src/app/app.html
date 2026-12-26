@@ -43,10 +43,10 @@
     <div role="status">
       @for (vote of crew.bandwagons(); track vote.id) {
         <div class="notice bandwagon">
-          <mat-icon svgIcon="thumb_down" />
-          <span>
-            Votekick: {{ vote.count }} of {{ votesNeeded }} want {{ vote.name }} gone.
-            {{ vote.mine ? 'You voted.' : '' }}
+          <span class="boot" aria-hidden="true">🥾</span>
+          <span class="says">
+            {{ vote.count }} votes to boot {{ vote.name }}.
+            {{ vote.mine ? 'Yours is in.' : '' }}
           </span>
           @if (crew.canVote(vote.id)) {
             <button matButton type="button" (click)="votes.cast(vote)">Join in</button>

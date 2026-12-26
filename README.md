@@ -95,10 +95,11 @@ Anyone who opens the site can read and add them, and a phone can undo its own.
 
 ## Votekick
 
-Anyone on the crawl can vote to kick someone else from the Crew page, one vote per phone. Three votes
-within half an hour puts a banner up for everyone with the app open; six and they're shown as voted
-off. Votes lapse after half an hour without another. Whoever's kicked can check back in, and the
-count starts again.
+Anyone on the crawl can vote to boot someone else from the Crew page, one vote per phone. A couple of
+votes within half an hour puts a banner up for everyone with the app open, and enough of them boots
+the person off. The app never says how many that is; see `src/app/crew/votekick.ts`. Votes lapse after
+half an hour without another. Whoever's booted can check back in after half an hour, and the count
+starts again. To let someone back early, add an `in` to `data/status.json`.
 
 ## Notifications
 

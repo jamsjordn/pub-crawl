@@ -6,11 +6,14 @@ export interface Vote {
 }
 
 /** This many votes and everyone gets asked to join in. */
-export const BANDWAGON = 3;
-/** This many and they're off the crawl. */
-export const KICKED = 6;
+export const BANDWAGON = 2;
+/** This many and they're off the crawl. Never shown in the app; half the fun is not knowing. */
+export const KICKED = 5;
 /** Votes go stale after this long without another one. */
 export const VOTE_WINDOW_MS = 30 * 60_000;
+
+/** How long before someone who's been booted can check back in. */
+export const COOLDOWN_MS = 30 * 60_000;
 
 export interface Tribunal {
   /** Phones with a vote that still counts. */

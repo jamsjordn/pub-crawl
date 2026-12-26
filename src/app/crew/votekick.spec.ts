@@ -16,25 +16,31 @@ describe('tally', () => {
     expect(count(votes([1, 'a'], [2, 'a'], [3, 'b']), 4)).toBe(2);
   });
 
-  it('needs the first three inside half an hour', () => {
-    expect(count(votes(0, 10, 29), 29)).toBe(3);
-    expect(count(votes(0, 10, 31), 31)).toBe(2);
+  it('needs the first two inside half an hour', () => {
+    expect(count(votes(0, 29), 29)).toBe(2);
+    expect(count(votes(0, 31), 31)).toBe(1);
     expect(count(votes(0), 31)).toBe(0);
   });
 
   it('keeps a rolling bandwagon going, until it stalls', () => {
-    expect(count(votes(0, 1, 2, 31), 32)).toBe(4);
-    expect(count(votes(0, 1, 2), 33)).toBe(0);
+    expect(count(votes(0, 1, 31), 32)).toBe(3);
+    expect(count(votes(0, 1), 32)).toBe(0);
   });
 
-  it('kicks on the sixth, then starts again', () => {
-    const result = tally(votes(0, 1, 2, 3, 4, 5, 6), 7 * MIN);
-    expect(result.kickedAt).toEqual([5 * MIN]);
+  it('kicks on the fifth, then starts again', () => {
+    const result = tally(votes(0, 1, 2, 3, 4, 5), 6 * MIN);
+    expect(result.kickedAt).toEqual([4 * MIN]);
     expect(result.voters.size).toBe(1);
   });
 
-  it('does not kick on five', () => {
-    expect(tally(votes(0, 1, 2, 3, 4, [5, 'phone-0']), 6 * MIN).kickedAt).toEqual([]);
+  it('does not kick on four', () => {
+    expect(tally(votes(0, 1, 2, 3, [4, 'phone-0']), 5 * MIN).kickedAt).toEqual([]);
+  });
+
+  it('lets the same people kick again', () => {
+    const phones = ['a', 'b', 'c', 'd', 'e'];
+    const round = (start: number) => phones.map((by, i): [number, string] => [start + i, by]);
+    expect(tally(votes(...round(0), ...round(60)), 70 * MIN).kickedAt).toEqual([4 * MIN, 64 * MIN]);
   });
 });
 

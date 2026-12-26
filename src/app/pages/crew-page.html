@@ -14,12 +14,15 @@
             me.on
               ? "You're on the crawl"
               : me.kicked
-                ? "You've been voted off"
+                ? "You've been booted"
                 : "You've left the crawl"
           }}
         </h2>
         <p>
           {{ me.on ? 'Checked in as' : 'You were here as' }} {{ me.name }}.
+          @if (myBan(); as time) {
+            You can check back in at {{ time }}.
+          }
           @if (!list.live()) {
             No signal right now.
           }
@@ -29,7 +32,7 @@
           <button
             matButton="filled"
             type="button"
-            [disabled]="!list.ready()"
+            [disabled]="!list.ready() || !!myBan()"
             (click)="record(me.name, me.on ? 'out' : 'in')"
           >
             {{ me.on ? 'Check out' : 'Check back in' }}
@@ -96,15 +99,15 @@
               <button
                 matIconButton
                 type="button"
-                [attr.aria-label]="'Vote to kick ' + member.name"
+                [attr.aria-label]="'Vote to boot ' + member.name"
                 (click)="votes.cast(member)"
               >
-                <mat-icon svgIcon="thumb_down" />
+                <span class="boot" aria-hidden="true">🥾</span>
               </button>
             } @else if (member.on && list.votes().get(member.id)?.mine) {
               <span class="muted">You voted</span>
             }
-            @if (list.mateIds().has(member.id) && member.id !== list.me()?.id) {
+            @if (list.mateIds().has(member.id) && member.id !== list.me()?.id && !member.ban) {
               <button
                 matButton
                 type="button"

@@ -4,9 +4,9 @@ import { CrewEvent } from '../data/models';
 import { Clock } from '../time/clock';
 import { nightOf } from '../time/sydney';
 import { CheckInConnection, CheckInUpdate, OPEN_CHECK_INS } from './checkin-connection';
-import { deriveCrew } from './crew-status';
+import { CrewMember, deriveCrew } from './crew-status';
 import { mergePeople, nameKey, realName, tidyName, votesById } from './merge';
-import { BANDWAGON, tally } from './votekick';
+import { BANDWAGON, COOLDOWN_MS, tally } from './votekick';
 
 export const ME_KEY = 'gooch-week.me';
 const RETRY_MS = 15_000;
@@ -157,6 +157,12 @@ export class CrewList {
       throw new Error('Not connected');
     }
     return connection.add(tidyName(name), type);
+  }
+
+  /** When someone who's been booted can come back, or null if they're free to. */
+  bootedUntil(member: CrewMember): number | null {
+    const until = member.kicked && member.leftAt !== null ? member.leftAt + COOLDOWN_MS : 0;
+    return until > this.clock.now() ? until : null;
   }
 
   /** Only people on the crawl get a say, and not about themselves. */

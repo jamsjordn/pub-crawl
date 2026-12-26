@@ -22,8 +22,8 @@ export class VoteAction {
       this.snackBar
         .open(
           count >= KICKED
-            ? `That's ${KICKED}. ${member.name} has been voted off.`
-            : `Vote ${count} of ${KICKED} to kick ${member.name}.`,
+            ? `🥾 ${member.name} has been booted.`
+            : `🥾 You voted to boot ${member.name}.`,
           'Undo',
           { duration: 8000 },
         )

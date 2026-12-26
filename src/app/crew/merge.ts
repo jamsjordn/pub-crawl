@@ -1,6 +1,6 @@
 import { CrewEvent, CrawlStatus, Person } from '../data/models';
 import { CheckIn } from './checkin-connection';
-import { Vote, tally } from './votekick';
+import { COOLDOWN_MS, Vote, tally } from './votekick';
 
 /** Names that differ only in case or spacing are the same person. */
 export function nameKey(name: string): string {
@@ -52,11 +52,19 @@ export function mergePeople(
   for (const person of status?.people ?? []) {
     add(person.name, person.log);
   }
+  const kicks = new Map(
+    [...votesById(votes, status)].map(([id, against]) => [id, tally(against, Infinity).kickedAt]),
+  );
   for (const { name, at, type } of [...checkIns].sort((a, b) => a.at - b.at)) {
-    add(name, [{ at, type }]);
+    // No sneaking back in early. The organiser's own list is above this.
+    const barred = kicks
+      .get(nameKey(realName(name, status)))
+      ?.some((kick) => at > kick && at < kick + COOLDOWN_MS);
+    if (type === 'out' || !barred) {
+      add(name, [{ at, type }]);
+    }
   }
-  for (const [id, against] of votesById(votes, status)) {
-    const { kickedAt } = tally(against, Infinity);
+  for (const [id, kickedAt] of kicks) {
     people.get(id)?.log.push(...kickedAt.map((at) => ({ at, type: 'out', kicked: true }) as const));
   }
   return [...people.values()];

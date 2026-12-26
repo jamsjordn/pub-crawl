@@ -42,4 +42,18 @@ describe('mergePeople', () => {
     expect(mergePeople(null, checkIns)).toHaveLength(2);
     expect(mergePeople(status({ hide: ['joker'] }), checkIns).map((p) => p.name)).toEqual(['Ann']);
   });
+
+  it('keeps a booted person out for half an hour, unless the organiser lets them in', () => {
+    const MIN = 60_000;
+    const votes = [1, 2, 3, 4, 5].map((n) => ({ target: 'ann', by: `${n}`, at: n * MIN }));
+    const ann = (...minutes: number[]) =>
+      minutes.map((at) => ({ name: 'Ann', at: at * MIN, type: 'in' as const }));
+    const on = (value: CrawlStatus | null, ...minutes: number[]) =>
+      deriveCrew(mergePeople(value, ann(...minutes), votes)).on.length === 1;
+    expect(on(null, 0)).toBe(false);
+    expect(on(null, 0, 20)).toBe(false);
+    expect(on(null, 0, 36)).toBe(true);
+    const letIn = [{ id: 'ann', name: 'Ann', log: [{ at: 10 * MIN, type: 'in' as const }] }];
+    expect(on(status({ people: letIn }), 0)).toBe(true);
+  });
 });
