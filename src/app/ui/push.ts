@@ -1,4 +1,5 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import { Install } from './install';
 
 export const PUSH_KEY = 'gooch-week.push';
 
@@ -14,9 +15,9 @@ export const PUSH_BACKEND = new InjectionToken<PushBackend | null>('PUSH_BACKEND
 @Injectable({ providedIn: 'root' })
 export class Push {
   private readonly backend = inject(PUSH_BACKEND);
-  // iPhones only have these once the app is on the home screen.
   private readonly supported =
     this.backend !== null &&
+    !inject(Install).needsHomeScreen &&
     'serviceWorker' in navigator &&
     'PushManager' in window &&
     'Notification' in window;

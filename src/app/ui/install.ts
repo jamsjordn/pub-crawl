@@ -10,10 +10,13 @@ interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<unknown>;
 }
 
-export function installRoute(userAgent: string, touchPoints: number): InstallRoute {
+export function isIos(userAgent: string, touchPoints: number): boolean {
   // iPads call themselves Macs, but Macs don't have touchscreens.
-  const ios =
-    /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && touchPoints > 1);
+  return /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && touchPoints > 1);
+}
+
+export function installRoute(userAgent: string, touchPoints: number): InstallRoute {
+  const ios = isIos(userAgent, touchPoints);
   const android = /Android/.test(userAgent);
   if (!ios && !android) {
     return 'none';
@@ -32,6 +35,11 @@ export class Install {
   );
   private readonly nativePrompt = signal<BeforeInstallPromptEvent | null>(null);
   private readonly finished = signal(this.installed() || this.dismissed());
+
+  /** True in an iPhone or iPad browser, where notifications can't work until it's installed. */
+  readonly needsHomeScreen =
+    isIos(this.window.navigator.userAgent, this.window.navigator.maxTouchPoints) &&
+    !this.installed();
 
   /** What to show, or null for nothing. `button` means the browser will do the work. */
   readonly offer = computed(() => {
