@@ -52,6 +52,47 @@
     <mat-icon svgIcon="chevron_right" />
   </a>
 
+  @if (install.offer(); as offer) {
+    <section class="install" aria-labelledby="install-title">
+      <mat-icon svgIcon="mobile_arrow_down" />
+      <div>
+        <h2 id="install-title">Add it to your home screen</h2>
+        @switch (offer) {
+          @case ('button') {
+            <p>Opens like an app, and the plan still works when the signal doesn't.</p>
+          }
+          @case ('ios') {
+            <p>
+              Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. If you can't see
+              Share, tap the three dots first.
+            </p>
+            <p>Do it before you log any drinks. The home screen app starts its own list.</p>
+          }
+          @case ('android') {
+            <p>
+              Open your browser's menu, then tap <strong>Add to Home screen</strong> or
+              <strong>Install app</strong>.
+            </p>
+          }
+          @case ('in-app') {
+            <p>
+              You're inside another app. Use its menu to open this page in your browser, then add it
+              from there.
+            </p>
+          }
+        }
+        <div class="install-actions">
+          <button matButton type="button" (click)="install.dismiss()">
+            {{ offer === 'button' ? 'Not now' : 'Got it' }}
+          </button>
+          @if (offer === 'button') {
+            <button matButton="filled" type="button" (click)="install.install()">Install</button>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
   <p class="definition">
     <strong>Gooch Week</strong>&ngsp;<i>(noun)</i>&ngsp;The stretch between Christmas and New Year.
     Like its namesake, neither one thing nor the other.

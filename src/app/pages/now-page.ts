@@ -7,6 +7,7 @@ import { CrewList } from '../crew/crew-list';
 import { CrawlData } from '../data/crawl-data';
 import { directionsUrl } from '../data/maps';
 import { Clock } from '../time/clock';
+import { Install } from '../ui/install';
 import { hero } from './hero';
 
 @Component({
@@ -19,6 +20,8 @@ export class NowPage {
   private readonly data = inject(CrawlData);
   private readonly clock = inject(Clock);
   private readonly list = inject(CrewList);
+
+  protected readonly install = inject(Install);
 
   protected readonly directionsUrl = directionsUrl;
   protected readonly loading = computed(() => this.data.itineraryState() === 'loading');

@@ -6,6 +6,7 @@ import { CrawlData } from './data/crawl-data';
 import { Clock } from './time/clock';
 import { formatAgo } from './time/sydney';
 import { AppUpdate } from './ui/app-update';
+import { Install } from './ui/install';
 import { IconName } from './ui/icons';
 
 interface Tab {
@@ -25,6 +26,9 @@ export class App {
   private readonly data = inject(CrawlData);
   private readonly clock = inject(Clock);
   protected readonly update = inject(AppUpdate);
+
+  // Created up front, because the browser may offer to install before the Now page has loaded.
+  private readonly install = inject(Install);
 
   protected readonly tabs: readonly Tab[] = [
     { path: '/now', label: 'Now', icon: 'schedule', activeIcon: 'schedule_fill' },
