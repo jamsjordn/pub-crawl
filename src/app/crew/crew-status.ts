@@ -13,6 +13,8 @@ export interface CrewMember {
   readonly arrivedAt: number | null;
   /** Latest check-out, only while they're off the crawl. */
   readonly leftAt: number | null;
+  /** Whether that check-out was the crew's idea. */
+  readonly kicked: boolean;
   /** Times they left and came back. */
   readonly gaps: readonly Gap[];
 }
@@ -31,6 +33,7 @@ export function crewMember(person: Person): CrewMember | null {
   let on = false;
   let arrivedAt: number | null = null;
   let leftAt: number | null = null;
+  let kicked = false;
   const gaps: Gap[] = [];
   for (const event of log) {
     if (event.type === 'in' && !on) {
@@ -40,12 +43,14 @@ export function crewMember(person: Person): CrewMember | null {
         gaps.push({ from: leftAt, to: event.at });
       }
       leftAt = null;
+      kicked = false;
     } else if (event.type === 'out' && (on || leftAt === null)) {
       on = false;
       leftAt = event.at;
+      kicked = event.kicked === true;
     }
   }
-  return { id: person.id, name: person.name, on, arrivedAt, leftAt, gaps };
+  return { id: person.id, name: person.name, on, arrivedAt, leftAt, kicked, gaps };
 }
 
 /** On the crawl in order of arrival; left with the most recent departure first. */

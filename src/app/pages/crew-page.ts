@@ -8,6 +8,7 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CrewList } from '../crew/crew-list';
 import { CrewMember } from '../crew/crew-status';
+import { VoteAction } from '../crew/vote-action';
 import { MateDialog } from '../crew/mate-dialog';
 import { tidyName } from '../crew/merge';
 import { CrawlData } from '../data/crawl-data';
@@ -20,7 +21,9 @@ function describe(member: CrewMember) {
   const times = [
     member.arrivedAt === null ? null : `Arrived ${formatTime(member.arrivedAt)}`,
     ...member.gaps.map((gap) => `Away ${formatTime(gap.from)} to ${formatTime(gap.to)}`),
-    member.leftAt === null ? null : `Left ${formatTime(member.leftAt)}`,
+    member.leftAt === null
+      ? null
+      : `${member.kicked ? 'Voted off' : 'Left'} ${formatTime(member.leftAt)}`,
   ].filter((line) => line !== null);
   return {
     id: member.id,
@@ -43,6 +46,7 @@ export class CrewPage {
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
   protected readonly list = inject(CrewList);
+  protected readonly votes = inject(VoteAction);
 
   protected readonly egg = EGGS.nobodyHere;
   protected readonly draft = signal(this.list.myName() ?? '');

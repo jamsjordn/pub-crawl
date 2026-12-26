@@ -1,5 +1,6 @@
 import { InjectionToken } from '@angular/core';
 import { CrewEvent } from '../data/models';
+import { Vote } from './votekick';
 
 export interface CheckIn extends CrewEvent {
   readonly name: string;
@@ -7,13 +8,22 @@ export interface CheckIn extends CrewEvent {
 
 export interface CheckInUpdate {
   readonly checkIns: readonly CheckIn[];
+  readonly votes: readonly Vote[];
   /** False when this came from memory because the server can't be reached. */
   readonly live: boolean;
 }
 
+/** Shows up in the next update at once; `sent` settles when the server has it. */
+export interface Sending {
+  readonly sent: Promise<void>;
+  undo(): Promise<void>;
+}
+
 export interface CheckInConnection {
-  /** Shows up in the next update at once; `sent` settles when the server has it. */
-  add(name: string, type: CrewEvent['type']): { sent: Promise<void>; undo(): Promise<void> };
+  /** Identifies this phone's votes. */
+  readonly uid: string;
+  add(name: string, type: CrewEvent['type']): Sending;
+  vote(target: string): Sending;
   close(): void;
 }
 

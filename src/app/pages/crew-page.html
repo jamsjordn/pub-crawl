@@ -9,7 +9,15 @@
   @if (list.enabled) {
     <section class="you">
       @if (list.me(); as me) {
-        <h2>{{ me.on ? "You're on the crawl" : "You've left the crawl" }}</h2>
+        <h2>
+          {{
+            me.on
+              ? "You're on the crawl"
+              : me.kicked
+                ? "You've been voted off"
+                : "You've left the crawl"
+          }}
+        </h2>
         <p>
           {{ me.on ? 'Checked in as' : 'You were here as' }} {{ me.name }}.
           @if (!list.live()) {
@@ -84,6 +92,18 @@
                 <p class="muted">{{ line }}</p>
               }
             </div>
+            @if (member.on && list.canVote(member.id)) {
+              <button
+                matIconButton
+                type="button"
+                [attr.aria-label]="'Vote to kick ' + member.name"
+                (click)="votes.cast(member)"
+              >
+                <mat-icon svgIcon="thumb_down" />
+              </button>
+            } @else if (member.on && list.votes().get(member.id)?.mine) {
+              <span class="muted">You voted</span>
+            }
             @if (list.mateIds().has(member.id) && member.id !== list.me()?.id) {
               <button
                 matButton

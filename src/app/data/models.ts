@@ -24,6 +24,8 @@ export interface Itinerary {
 export interface CrewEvent {
   readonly at: number;
   readonly type: 'in' | 'out';
+  /** Set when the crew voted them off. */
+  readonly kicked?: boolean;
 }
 
 export interface Person {

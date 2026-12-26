@@ -1,4 +1,5 @@
 import {
+  CollectionReference,
   Timestamp,
   collection,
   deleteDoc,
@@ -11,7 +12,8 @@ import {
 } from 'firebase/firestore';
 import { signIn } from '../data/firebase-app';
 import { FirebaseConfig } from '../data/firebase-config';
-import { CheckIn, CheckInConnection, CheckInUpdate } from './checkin-connection';
+import { CheckIn, CheckInConnection, CheckInUpdate, Sending } from './checkin-connection';
+import { Vote } from './votekick';
 
 export async function openFirebaseCheckIns(
   config: FirebaseConfig,
@@ -21,34 +23,65 @@ export async function openFirebaseCheckIns(
 ): Promise<CheckInConnection> {
   const { db, uid } = await signIn(config);
   const checkIns = collection(db, 'nights', night, 'checkins');
-  const close = onSnapshot(
+  const ballots = collection(db, 'nights', night, 'votes');
+
+  let latest: CheckInUpdate | null = null;
+  let votes: readonly Vote[] = [];
+  const closeCheckIns = onSnapshot(
     query(checkIns, limit(500)),
     { includeMetadataChanges: true },
-    (snapshot) =>
-      onUpdate({
-        // Our own check-ins have no server time until they land, so estimate it.
+    (snapshot) => {
+      latest = {
+        // Our own entries have no server time until they land, so estimate it.
         checkIns: snapshot.docs.flatMap((item) =>
           toCheckIn(item.data({ serverTimestamps: 'estimate' })),
         ),
+        votes,
         live: !snapshot.metadata.fromCache,
-      }),
+      };
+      onUpdate(latest);
+    },
     onLost,
   );
-  return {
-    add: (name, type) => {
-      const ref = doc(checkIns);
-      return {
-        sent: setDoc(ref, { name, type, at: serverTimestamp(), by: uid }),
-        undo: () => deleteDoc(ref),
-      };
+  const closeVotes = onSnapshot(
+    query(ballots, limit(1000)),
+    (snapshot) => {
+      votes = snapshot.docs.flatMap((item) => toVote(item.data({ serverTimestamps: 'estimate' })));
+      if (latest) {
+        latest = { ...latest, votes };
+        onUpdate(latest);
+      }
     },
-    close,
+    // Votes are a bit of fun. Losing them mustn't take the crew list down too.
+    () => undefined,
+  );
+
+  const send = (to: CollectionReference, data: Record<string, unknown>): Sending => {
+    const ref = doc(to);
+    return {
+      sent: setDoc(ref, { ...data, at: serverTimestamp(), by: uid }),
+      undo: () => deleteDoc(ref),
+    };
+  };
+  return {
+    uid,
+    add: (name, type) => send(checkIns, { name, type }),
+    vote: (target) => send(ballots, { target }),
+    close: () => {
+      closeCheckIns();
+      closeVotes();
+    },
   };
 }
 
-function toCheckIn(data: Record<string, unknown>): CheckIn[] {
-  const { name, type, at } = data;
+function toCheckIn({ name, type, at }: Record<string, unknown>): CheckIn[] {
   return typeof name === 'string' && (type === 'in' || type === 'out') && at instanceof Timestamp
     ? [{ name, type, at: at.toMillis() }]
+    : [];
+}
+
+function toVote({ target, by, at }: Record<string, unknown>): Vote[] {
+  return typeof target === 'string' && typeof by === 'string' && at instanceof Timestamp
+    ? [{ target, by, at: at.toMillis() }]
     : [];
 }

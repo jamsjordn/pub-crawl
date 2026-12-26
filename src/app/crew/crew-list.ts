@@ -5,7 +5,8 @@ import { Clock } from '../time/clock';
 import { nightOf } from '../time/sydney';
 import { CheckInConnection, CheckInUpdate, OPEN_CHECK_INS } from './checkin-connection';
 import { deriveCrew } from './crew-status';
-import { mergePeople, nameKey, realName, tidyName } from './merge';
+import { mergePeople, nameKey, realName, tidyName, votesById } from './merge';
+import { BANDWAGON, tally } from './votekick';
 
 export const ME_KEY = 'gooch-week.me';
 const RETRY_MS = 15_000;
@@ -37,7 +38,9 @@ export class CrewList {
   readonly live = computed(() => this.update()?.live ?? false);
 
   readonly crew = computed(() =>
-    deriveCrew(mergePeople(this.data.status(), this.update()?.checkIns ?? [])),
+    deriveCrew(
+      mergePeople(this.data.status(), this.update()?.checkIns ?? [], this.update()?.votes ?? []),
+    ),
   );
   readonly myName = computed(() => this.remembered().me);
   /** This phone's owner, once they've checked in tonight. */
@@ -48,6 +51,27 @@ export class CrewList {
   /** Ids of mates this phone can check in and out. */
   readonly mateIds = computed(
     () => new Set(this.remembered().mates.map((name) => this.idOf(name))),
+  );
+  /** Live votes against people still on the crawl, by id. */
+  readonly votes = computed(() => {
+    const uid = this.connection()?.uid;
+    const byId = votesById(this.update()?.votes ?? [], this.data.status());
+    const now = this.clock.now();
+    return new Map(
+      this.crew().on.flatMap(({ id, name }) => {
+        const against = byId.get(id);
+        const voters = against && tally(against, now).voters;
+        return voters?.size
+          ? [[id, { name, count: voters.size, mine: !!uid && voters.has(uid) }] as const]
+          : [];
+      }),
+    );
+  });
+  /** The votes with enough behind them to ask everyone. */
+  readonly bandwagons = computed(() =>
+    [...this.votes()]
+      .filter(([, vote]) => vote.count >= BANDWAGON)
+      .map(([id, vote]) => ({ id, ...vote })),
   );
   readonly changedAt = computed(() => {
     const times = (this.update()?.checkIns ?? []).map((item) => item.at);
@@ -133,6 +157,20 @@ export class CrewList {
       throw new Error('Not connected');
     }
     return connection.add(tidyName(name), type);
+  }
+
+  /** Only people on the crawl get a say, and not about themselves. */
+  canVote(id: string): boolean {
+    const me = this.me();
+    return this.ready() && !!me?.on && me.id !== id && !this.votes().get(id)?.mine;
+  }
+
+  vote(name: string) {
+    const connection = this.connection();
+    if (!connection) {
+      throw new Error('Not connected');
+    }
+    return connection.vote(tidyName(name));
   }
 
   setMe(name: string | null): void {

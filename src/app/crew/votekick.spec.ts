@@ -1,0 +1,64 @@
+import { Person } from '../data/models';
+import { crewMember } from './crew-status';
+import { tally } from './votekick';
+
+const MIN = 60_000;
+/** One vote per entry, each from a new phone unless named. */
+const votes = (...minutes: (number | [number, string])[]) =>
+  minutes.map((entry, index) => {
+    const [at, by] = Array.isArray(entry) ? entry : [entry, `phone-${index}`];
+    return { target: 'Jimbo', by, at: at * MIN };
+  });
+const count = (list: ReturnType<typeof votes>, now: number) => tally(list, now * MIN).voters.size;
+
+describe('tally', () => {
+  it('counts each phone once', () => {
+    expect(count(votes([1, 'a'], [2, 'a'], [3, 'b']), 4)).toBe(2);
+  });
+
+  it('needs the first three inside half an hour', () => {
+    expect(count(votes(0, 10, 29), 29)).toBe(3);
+    expect(count(votes(0, 10, 31), 31)).toBe(2);
+    expect(count(votes(0), 31)).toBe(0);
+  });
+
+  it('keeps a rolling bandwagon going, until it stalls', () => {
+    expect(count(votes(0, 1, 2, 31), 32)).toBe(4);
+    expect(count(votes(0, 1, 2), 33)).toBe(0);
+  });
+
+  it('kicks on the sixth, then starts again', () => {
+    const result = tally(votes(0, 1, 2, 3, 4, 5, 6), 7 * MIN);
+    expect(result.kickedAt).toEqual([5 * MIN]);
+    expect(result.voters.size).toBe(1);
+  });
+
+  it('does not kick on five', () => {
+    expect(tally(votes(0, 1, 2, 3, 4, [5, 'phone-0']), 6 * MIN).kickedAt).toEqual([]);
+  });
+});
+
+describe('a kicked crew member', () => {
+  const person = (...log: Person['log'][number][]): Person => ({ id: 'j', name: 'Jimbo', log });
+
+  it('is marked as voted off, and can come back', () => {
+    const kicked = { at: 5, type: 'out', kicked: true } as const;
+    expect(crewMember(person({ at: 1, type: 'in' }, kicked))).toMatchObject({
+      on: false,
+      leftAt: 5,
+      kicked: true,
+    });
+    expect(crewMember(person({ at: 1, type: 'in' }, kicked, { at: 9, type: 'in' }))).toMatchObject({
+      on: true,
+      kicked: false,
+    });
+  });
+
+  it('is not marked when they had already left', () => {
+    expect(
+      crewMember(
+        person({ at: 1, type: 'in' }, { at: 3, type: 'out' }, { at: 5, type: 'out', kicked: true }),
+      ),
+    ).toMatchObject({ leftAt: 3, kicked: false });
+  });
+});

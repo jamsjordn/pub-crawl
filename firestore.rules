@@ -44,6 +44,22 @@ service cloud.firestore {
           && isCount(request.resource.data.water);
       }
 
+      function isName(name) {
+        return name is string && name.size() <= 30 && name.matches('^[^ ](.*[^ ])?$');
+      }
+
+      // Votes to kick someone. The app counts one per phone and works out the result.
+      match /votes/{id} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null
+          && isNight()
+          && request.resource.data.keys().hasOnly(['target', 'at', 'by'])
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.at == request.time
+          && isName(request.resource.data.target);
+        allow delete: if request.auth != null && resource.data.by == request.auth.uid;
+      }
+
       // Check-ins and check-outs. Added to, never edited; a phone can undo its own.
       match /checkins/{id} {
         allow read: if request.auth != null;
@@ -54,9 +70,7 @@ service cloud.firestore {
           && request.resource.data.by == request.auth.uid
           && request.resource.data.at == request.time
           && request.resource.data.type in ['in', 'out']
-          && request.resource.data.name is string
-          && request.resource.data.name.size() <= 30
-          && request.resource.data.name.matches('^[^ ](.*[^ ])?$');
+          && isName(request.resource.data.name);
         allow delete: if request.auth != null && resource.data.by == request.auth.uid;
       }
     }

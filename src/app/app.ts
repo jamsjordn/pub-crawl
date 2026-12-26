@@ -2,6 +2,9 @@ import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { CrewList } from './crew/crew-list';
+import { VoteAction } from './crew/vote-action';
+import { KICKED } from './crew/votekick';
 import { CrawlData } from './data/crawl-data';
 import { Clock } from './time/clock';
 import { formatAgo } from './time/sydney';
@@ -26,6 +29,9 @@ export class App {
   private readonly data = inject(CrawlData);
   private readonly clock = inject(Clock);
   protected readonly update = inject(AppUpdate);
+  protected readonly crew = inject(CrewList);
+  protected readonly votes = inject(VoteAction);
+  protected readonly votesNeeded = KICKED;
 
   // Created up front, because the browser may offer to install before the Now page has loaded.
   private readonly install = inject(Install);

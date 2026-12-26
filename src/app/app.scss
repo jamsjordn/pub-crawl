@@ -107,6 +107,19 @@
   color: var(--mat-sys-on-secondary-container);
 }
 
+.bandwagon {
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+
+  span {
+    flex: 1;
+  }
+
+  button {
+    flex: none;
+  }
+}
+
 .late {
   background: var(--mat-sys-error-container);
   color: var(--mat-sys-on-error-container);

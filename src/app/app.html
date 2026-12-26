@@ -40,6 +40,20 @@
         </div>
       }
     </div>
+    <div role="status">
+      @for (vote of crew.bandwagons(); track vote.id) {
+        <div class="notice bandwagon">
+          <mat-icon svgIcon="thumb_down" />
+          <span>
+            Votekick: {{ vote.count }} of {{ votesNeeded }} want {{ vote.name }} gone.
+            {{ vote.mine ? 'You voted.' : '' }}
+          </span>
+          @if (crew.canVote(vote.id)) {
+            <button matButton type="button" (click)="votes.cast(vote)">Join in</button>
+          }
+        </div>
+      }
+    </div>
     @if (staleNotice(); as message) {
       <div class="notice stale">
         <mat-icon svgIcon="cloud_off" />
