@@ -72,7 +72,7 @@ h1 {
   font: var(--mat-sys-body-medium);
 }
 
-.install {
+.prompt {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 16px;
@@ -95,7 +95,7 @@ h1 {
   }
 }
 
-.install-actions {
+.prompt-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
@@ -103,4 +103,10 @@ h1 {
   button {
     min-height: 48px;
   }
+}
+
+.push-on {
+  padding: 0 8px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-medium);
 }

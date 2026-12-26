@@ -52,8 +52,24 @@
     <mat-icon svgIcon="chevron_right" />
   </a>
 
+  @if (push.offered()) {
+    <section class="prompt push" aria-labelledby="push-title">
+      <mat-icon svgIcon="notifications" />
+      <div>
+        <h2 id="push-title">Get told when plans change</h2>
+        <p>A notification when there's news or the times move. Nothing else.</p>
+        <div class="prompt-actions">
+          <button matButton type="button" (click)="push.dismiss()">Not now</button>
+          <button matButton="filled" type="button" [disabled]="push.busy()" (click)="turnOnPush()">
+            Turn on
+          </button>
+        </div>
+      </div>
+    </section>
+  }
+
   @if (install.offer(); as offer) {
-    <section class="install" aria-labelledby="install-title">
+    <section class="prompt install" aria-labelledby="install-title">
       <mat-icon svgIcon="mobile_arrow_down" />
       <div>
         <h2 id="install-title">Add it to your home screen</h2>
@@ -66,7 +82,10 @@
               Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. If you can't see
               Share, tap the three dots first.
             </p>
-            <p>Do it before you log any drinks. The home screen app starts its own list.</p>
+            <p>
+              Do it before you log any drinks. The home screen app starts its own list, and it's the
+              only way to get notifications.
+            </p>
           }
           @case ('android') {
             <p>
@@ -81,7 +100,7 @@
             </p>
           }
         }
-        <div class="install-actions">
+        <div class="prompt-actions">
           <button matButton type="button" (click)="install.dismiss()">
             {{ offer === 'button' ? 'Not now' : 'Got it' }}
           </button>
@@ -97,4 +116,13 @@
     <strong>Gooch Week</strong>&ngsp;<i>(noun)</i>&ngsp;The stretch between Christmas and New Year.
     Like its namesake, neither one thing nor the other.
   </p>
+
+  @if (push.on()) {
+    <p class="push-on">
+      Notifications are on.
+      <button matButton type="button" [disabled]="push.busy()" (click)="turnOffPush()">
+        Turn off
+      </button>
+    </p>
+  }
 </div>

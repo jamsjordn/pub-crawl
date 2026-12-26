@@ -2,12 +2,14 @@ import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
 import { CrewList } from '../crew/crew-list';
 import { CrawlData } from '../data/crawl-data';
 import { directionsUrl } from '../data/maps';
 import { Clock } from '../time/clock';
 import { Install } from '../ui/install';
+import { Push } from '../ui/push';
 import { hero } from './hero';
 
 @Component({
@@ -21,7 +23,9 @@ export class NowPage {
   private readonly clock = inject(Clock);
   private readonly list = inject(CrewList);
 
+  private readonly snackBar = inject(MatSnackBar);
   protected readonly install = inject(Install);
+  protected readonly push = inject(Push);
 
   protected readonly directionsUrl = directionsUrl;
   protected readonly loading = computed(() => this.data.itineraryState() === 'loading');
@@ -35,4 +39,26 @@ export class NowPage {
     const on = this.list.crew().on.length;
     return on === 0 ? "No one's checked in yet" : `${on} on the crawl`;
   });
+
+  protected async turnOnPush(): Promise<void> {
+    const result = await this.push.turnOn();
+    this.say(
+      {
+        on: "Notifications are on. We'll only ping you when something changes.",
+        refused: "Your phone said no. You can allow notifications in this app's settings.",
+        failed: "That didn't work. Check your signal and try again.",
+      }[result],
+    );
+  }
+
+  protected async turnOffPush(): Promise<void> {
+    const done = await this.push.turnOff();
+    this.say(
+      done ? 'Notifications are off.' : "That didn't work. Check your signal and try again.",
+    );
+  }
+
+  private say(message: string): void {
+    this.snackBar.open(message, undefined, { duration: 6000 });
+  }
 }

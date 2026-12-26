@@ -57,6 +57,7 @@ jobs:
         run: |
           npm ci
           npm test -- --watch=false
+          npm run test:notify
           npm run build -- --base-href "$BASE_HREF"
 
       - name: Save the build
@@ -90,3 +91,19 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Separate from the deploy, so a problem here never holds up the site.
+  notify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - run: node scripts/notify.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

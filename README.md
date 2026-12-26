@@ -93,6 +93,16 @@ Anyone who opens the site can read and add them, and a phone can undo its own.
 - `firestore.rules`: who can read and write. It isn't deployed from here, so paste any change into
   the Firebase console under Firestore Database, Rules.
 
+## Notifications
+
+After each deploy, `scripts/notify.mjs` compares the banner and the stop times with what it last saw
+and notifies everyone who's opted in: the banner as written, or "Still at X until Y, then heading to
+Z" when times change. Other edits are silent. It needs a repo secret, `FIREBASE_SERVICE_ACCOUNT`,
+holding the JSON key from Firebase's project settings, and `WEB_PUSH_KEY` in
+`src/app/data/firebase-config.ts`. Without the secret it does nothing.
+
+iPhones only allow notifications once the site is on the home screen.
+
 ## Deployment
 
 `.github/workflows/deploy.yml` runs on every push to `main`, or by hand from the Actions tab. In

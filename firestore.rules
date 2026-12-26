@@ -3,6 +3,19 @@ rules_version = '2';
 // Phones sign in anonymously. Everything lives under the night it belongs to.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Where to send notifications. Phones can only add or remove themselves; nobody can read the
+    // list except the sender in scripts/notify.mjs, which signs in as an admin.
+    match /pushTokens/{uid} {
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['token', 'at'])
+        && request.resource.data.token is string
+        && request.resource.data.token.size() > 0
+        && request.resource.data.token.size() <= 1000
+        && request.resource.data.at == request.time;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
     match /nights/{night} {
       function isNight() {
         return night.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$');
