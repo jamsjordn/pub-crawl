@@ -121,6 +121,16 @@ a {
   }
 }
 
+// Only the message itself takes taps. Its margins would otherwise cover the navigation.
+.cdk-overlay-pane:has(> .mat-mdc-snack-bar-container),
+.mat-mdc-snack-bar-container {
+  pointer-events: none !important;
+
+  .mdc-snackbar__surface {
+    pointer-events: auto;
+  }
+}
+
 // Keep snackbars clear of the bottom navigation.
 @media (max-width: 839.98px) {
   .mat-mdc-snack-bar-container {
