@@ -105,7 +105,15 @@
                 <span class="boot" aria-hidden="true">🥾</span>
               </button>
             } @else if (member.on && list.votes().get(member.id)?.mine) {
-              <span class="muted">You voted</span>
+              <button
+                matButton
+                type="button"
+                [disabled]="!list.ready()"
+                [attr.aria-label]="'Take back your vote to boot ' + member.name"
+                (click)="votes.takeBack(member)"
+              >
+                🥾 Take back
+              </button>
             }
             @if (list.mateIds().has(member.id) && member.id !== list.me()?.id && !member.ban) {
               <button

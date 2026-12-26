@@ -1,4 +1,5 @@
 export interface Vote {
+  readonly id: string;
   readonly target: string;
   /** The phone that voted. */
   readonly by: string;

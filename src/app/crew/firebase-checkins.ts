@@ -46,7 +46,9 @@ export async function openFirebaseCheckIns(
   const closeVotes = onSnapshot(
     query(ballots, limit(1000)),
     (snapshot) => {
-      votes = snapshot.docs.flatMap((item) => toVote(item.data({ serverTimestamps: 'estimate' })));
+      votes = snapshot.docs.flatMap((item) =>
+        toVote(item.id, item.data({ serverTimestamps: 'estimate' })),
+      );
       if (latest) {
         latest = { ...latest, votes };
         onUpdate(latest);
@@ -67,6 +69,9 @@ export async function openFirebaseCheckIns(
     uid,
     add: (name, type) => send(checkIns, { name, type }),
     vote: (target) => send(ballots, { target }),
+    removeVotes: async (ids) => {
+      await Promise.all(ids.map((id) => deleteDoc(doc(ballots, id))));
+    },
     close: () => {
       closeCheckIns();
       closeVotes();
@@ -80,8 +85,8 @@ function toCheckIn({ name, type, at }: Record<string, unknown>): CheckIn[] {
     : [];
 }
 
-function toVote({ target, by, at }: Record<string, unknown>): Vote[] {
+function toVote(id: string, { target, by, at }: Record<string, unknown>): Vote[] {
   return typeof target === 'string' && typeof by === 'string' && at instanceof Timestamp
-    ? [{ target, by, at: at.toMillis() }]
+    ? [{ id, target, by, at: at.toMillis() }]
     : [];
 }

@@ -45,7 +45,12 @@ describe('mergePeople', () => {
 
   it('keeps a booted person out for half an hour, unless the organiser lets them in', () => {
     const MIN = 60_000;
-    const votes = [1, 2, 3, 4, 5].map((n) => ({ target: 'ann', by: `${n}`, at: n * MIN }));
+    const votes = [1, 2, 3, 4, 5].map((n) => ({
+      id: `${n}`,
+      target: 'ann',
+      by: `${n}`,
+      at: n * MIN,
+    }));
     const ann = (...minutes: number[]) =>
       minutes.map((at) => ({ name: 'Ann', at: at * MIN, type: 'in' as const }));
     const on = (value: CrawlStatus | null, ...minutes: number[]) =>

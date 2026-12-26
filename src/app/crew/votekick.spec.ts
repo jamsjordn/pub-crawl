@@ -7,7 +7,7 @@ const MIN = 60_000;
 const votes = (...minutes: (number | [number, string])[]) =>
   minutes.map((entry, index) => {
     const [at, by] = Array.isArray(entry) ? entry : [entry, `phone-${index}`];
-    return { target: 'Jimbo', by, at: at * MIN };
+    return { id: `${index}`, target: 'Jimbo', by, at: at * MIN };
   });
 const count = (list: ReturnType<typeof votes>, now: number) => tally(list, now * MIN).voters.size;
 

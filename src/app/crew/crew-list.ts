@@ -179,6 +179,21 @@ export class CrewList {
     return connection.vote(tidyName(name));
   }
 
+  /** Withdraws this phone's vote from the current round. Kicks that already happened stand. */
+  async takeBackVote(id: string): Promise<void> {
+    const connection = this.connection();
+    if (!connection) {
+      throw new Error('Not connected');
+    }
+    const against = votesById(this.update()?.votes ?? [], this.data.status()).get(id) ?? [];
+    const lastKick = tally(against, Infinity).kickedAt.at(-1) ?? -Infinity;
+    await connection.removeVotes(
+      against
+        .filter((vote) => vote.by === connection.uid && vote.at > lastKick)
+        .map((vote) => vote.id),
+    );
+  }
+
   setMe(name: string | null): void {
     this.remember({ ...this.remembered(), me: name && tidyName(name) });
   }

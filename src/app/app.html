@@ -44,12 +44,18 @@
       @for (vote of crew.bandwagons(); track vote.id) {
         <div class="notice bandwagon">
           <span class="boot" aria-hidden="true">🥾</span>
-          <span class="says">
-            {{ vote.count }} votes to boot {{ vote.name }}.
-            {{ vote.mine ? 'Yours is in.' : '' }}
-          </span>
+          <span class="says"> {{ vote.count }} votes to boot {{ vote.name }}. </span>
           @if (crew.canVote(vote.id)) {
             <button matButton type="button" (click)="votes.cast(vote)">Join in</button>
+          } @else if (vote.mine) {
+            <button
+              matButton
+              type="button"
+              [disabled]="!crew.ready()"
+              (click)="votes.takeBack(vote)"
+            >
+              Take back
+            </button>
           }
         </div>
       }

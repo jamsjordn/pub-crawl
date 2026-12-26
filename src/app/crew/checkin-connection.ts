@@ -24,6 +24,7 @@ export interface CheckInConnection {
   readonly uid: string;
   add(name: string, type: CrewEvent['type']): Sending;
   vote(target: string): Sending;
+  removeVotes(ids: readonly string[]): Promise<void>;
   close(): void;
 }
 
