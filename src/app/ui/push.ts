@@ -25,7 +25,7 @@ export class Push {
 
   readonly busy = signal(false);
   readonly on = computed(() => this.supported && this.choice() === 'on');
-  readonly offered = computed(() => this.supported && this.choice() === null);
+  readonly offered = computed(() => this.supported && this.choice() !== 'on');
 
   constructor() {
     if (this.choice() === 'on' && this.supported) {
@@ -68,11 +68,7 @@ export class Push {
     }
   }
 
-  dismiss(): void {
-    this.remember('no');
-  }
-
-  private remember(choice: 'on' | 'no' | null): void {
+  private remember(choice: 'on' | null): void {
     this.choice.set(choice);
     try {
       if (choice === null) {
@@ -86,10 +82,10 @@ export class Push {
   }
 }
 
-function recall(): 'on' | 'no' | null {
+function recall(): 'on' | null {
   try {
     const saved = localStorage.getItem(PUSH_KEY);
-    return saved === 'on' || saved === 'no' ? saved : null;
+    return saved === 'on' ? saved : null;
   } catch {
     return null;
   }

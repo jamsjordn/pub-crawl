@@ -1,6 +1,6 @@
 import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
 
-export const DISMISSED_KEY = 'gooch-week.install-dismissed';
+export const INSTALLED_KEY = 'gooch-week.installed';
 
 /** How to install from here: `none` covers desktops, which don't need nagging. */
 export type InstallRoute = 'ios' | 'android' | 'in-app' | 'none';
@@ -34,7 +34,7 @@ export class Install {
     this.window.navigator.maxTouchPoints,
   );
   private readonly nativePrompt = signal<BeforeInstallPromptEvent | null>(null);
-  private readonly finished = signal(this.installed() || this.dismissed());
+  private readonly finished = signal(this.installed() || this.wasInstalled());
 
   /** True in an iPhone or iPad browser, where notifications can't work until it's installed. */
   readonly needsHomeScreen =
@@ -56,8 +56,13 @@ export class Install {
     this.window.addEventListener('beforeinstallprompt', (event) => {
       event.preventDefault();
       this.nativePrompt.set(event as BeforeInstallPromptEvent);
+      // Browsers only offer this when it isn't installed, so it must have been removed.
+      this.finished.set(this.installed());
     });
-    this.window.addEventListener('appinstalled', () => this.finished.set(true));
+    this.window.addEventListener('appinstalled', () => this.finish());
+    if (this.installed()) {
+      this.finish();
+    }
   }
 
   async install(): Promise<void> {
@@ -67,12 +72,13 @@ export class Install {
     await event?.prompt();
   }
 
-  dismiss(): void {
+  /** Remembered so ordinary tabs stop asking too. iPhones keep the two apart, so it can't help there. */
+  private finish(): void {
     this.finished.set(true);
     try {
-      this.window.localStorage.setItem(DISMISSED_KEY, '1');
+      this.window.localStorage.setItem(INSTALLED_KEY, '1');
     } catch {
-      // Storage blocked. It'll be back next time.
+      // Storage blocked. The card will show in ordinary tabs.
     }
   }
 
@@ -84,9 +90,9 @@ export class Install {
     );
   }
 
-  private dismissed(): boolean {
+  private wasInstalled(): boolean {
     try {
-      return this.window.localStorage.getItem(DISMISSED_KEY) !== null;
+      return this.window.localStorage.getItem(INSTALLED_KEY) !== null;
     } catch {
       return false;
     }

@@ -59,7 +59,6 @@
         <h2 id="push-title">Get told when plans change</h2>
         <p>A notification when there's news or the times move. Nothing else.</p>
         <div class="prompt-actions">
-          <button matButton type="button" (click)="push.dismiss()">Not now</button>
           <button matButton="filled" type="button" [disabled]="push.busy()" (click)="turnOnPush()">
             Turn on
           </button>
@@ -100,14 +99,11 @@
             </p>
           }
         }
-        <div class="prompt-actions">
-          <button matButton type="button" (click)="install.dismiss()">
-            {{ offer === 'button' ? 'Not now' : 'Got it' }}
-          </button>
-          @if (offer === 'button') {
+        @if (offer === 'button') {
+          <div class="prompt-actions">
             <button matButton="filled" type="button" (click)="install.install()">Install</button>
-          }
-        </div>
+          </div>
+        }
       </div>
     </section>
   }
