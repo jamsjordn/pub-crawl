@@ -3,7 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
-import { deriveCrew } from '../crew/crew-status';
+import { CrewList } from '../crew/crew-list';
 import { CrawlData } from '../data/crawl-data';
 import { directionsUrl } from '../data/maps';
 import { Clock } from '../time/clock';
@@ -18,6 +18,7 @@ import { hero } from './hero';
 export class NowPage {
   private readonly data = inject(CrawlData);
   private readonly clock = inject(Clock);
+  private readonly list = inject(CrewList);
 
   protected readonly directionsUrl = directionsUrl;
   protected readonly loading = computed(() => this.data.itineraryState() === 'loading');
@@ -28,7 +29,7 @@ export class NowPage {
   });
 
   protected readonly crewLine = computed(() => {
-    const on = deriveCrew(this.data.status()?.people ?? []).on.length;
+    const on = this.list.crew().on.length;
     return on === 0 ? "No one's checked in yet" : `${on} on the crawl`;
   });
 }

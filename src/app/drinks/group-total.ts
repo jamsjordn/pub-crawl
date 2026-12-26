@@ -49,7 +49,8 @@ export class GroupTotal {
       return null;
     }
     const all = [...update.others, this.mine()];
-    const sum = (tally: Tally) => tally.beer + tally.wine + tally.spirits + tally.cocktail;
+    const sum = (tally: Tally) =>
+      tally.beer + tally.wine + tally.spirits + tally.cocktail + tally.mocktail;
     return {
       drinks: all.reduce((total, tally) => total + sum(tally), 0),
       waters: all.reduce((total, tally) => total + tally.water, 0),
@@ -140,7 +141,7 @@ export class GroupTotal {
   }
 }
 
-const EMPTY: Tally = { beer: 0, wine: 0, spirits: 0, cocktail: 0, water: 0 };
+const EMPTY: Tally = { beer: 0, wine: 0, spirits: 0, cocktail: 0, mocktail: 0, water: 0 };
 
 function sameTally(a: Tally, b: Tally): boolean {
   return DRINK_KINDS.every((kind) => a[kind] === b[kind]);

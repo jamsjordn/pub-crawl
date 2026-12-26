@@ -32,6 +32,10 @@ export interface CrawlStatus {
   readonly updatedAt: number | null;
   readonly banner: string | null;
   readonly people: readonly Person[];
+  /** Two names, one person: `from` is shown as `to`. */
+  readonly merge: readonly { readonly from: string; readonly to: string }[];
+  /** Names to leave off the list, whoever added them. */
+  readonly hide: readonly string[];
 }
 
 type Json = Record<string, unknown>;
@@ -114,5 +118,12 @@ export function parseStatus(raw: unknown): CrawlStatus | null {
     updatedAt: parseInstant(raw['updatedAt']),
     banner: text(raw['banner']),
     people: compact(raw['people'].map(parsePerson)),
+    merge: isObject(raw['merge'])
+      ? Object.entries(raw['merge']).flatMap(([from, value]) => {
+          const to = text(value);
+          return to === null ? [] : [{ from, to }];
+        })
+      : [],
+    hide: Array.isArray(raw['hide']) ? compact(raw['hide'].map(text)) : [],
   };
 }

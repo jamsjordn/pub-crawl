@@ -42,8 +42,10 @@
         </li>
       }
       <li class="stop open-end">
-        <h2>The rest is unwritten</h2>
-        <p class="muted">No plans after this. Suggestions welcome, good ones preferred.</p>
+        <h2>“{{ egg.line }}”</h2>
+        <p class="muted">
+          {{ egg.by }}. No plans after this. Suggestions welcome, good ones preferred.
+        </p>
       </li>
     </ol>
   } @else if (loading()) {

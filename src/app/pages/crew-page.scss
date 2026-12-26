@@ -2,6 +2,44 @@ h1 {
   font: var(--mat-sys-headline-medium);
 }
 
+.you {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--mat-sys-corner-large);
+  background: var(--mat-sys-surface-container-high);
+
+  h2 {
+    font: var(--mat-sys-title-large);
+  }
+
+  p {
+    font: var(--mat-sys-body-medium);
+    overflow-wrap: anywhere;
+  }
+
+  form {
+    display: grid;
+    gap: 8px;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+
+  button {
+    min-height: 48px;
+  }
+}
+
+.mate {
+  justify-self: start;
+  min-height: 48px;
+}
+
 li {
   display: flex;
   align-items: center;
@@ -29,6 +67,11 @@ li {
 .left .avatar {
   background: var(--mat-sys-surface-container-highest);
   color: var(--mat-sys-on-surface-variant);
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
 }
 
 .name {

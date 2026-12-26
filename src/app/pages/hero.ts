@@ -1,3 +1,4 @@
+import { EGGS } from './eggs';
 import { Stop } from '../data/models';
 import { crawlMoment } from '../time/schedule';
 import { formatCountdown, formatDate, formatTime, nightOf } from '../time/sydney';
@@ -44,14 +45,14 @@ export function hero(stops: readonly Stop[], now: number): Hero {
     case 'after-last':
       return plain(
         'What now?',
-        'The rest is unwritten',
-        "That's every planned stop done. Stick with the crew and see where it goes.",
+        `“${EGGS.whatNext.line}”`,
+        `${EGGS.whatNext.by}. That's every planned stop done, so stick with the crew.`,
       );
     case 'over':
       return plain(
         "That's a wrap",
-        'Crawl complete',
-        'Drink some water, eat something beige, have a lie down.',
+        `“${EGGS.allOver.line}”`,
+        `${EGGS.allOver.by}. Drink some water, eat something beige, have a lie down.`,
       );
   }
 }

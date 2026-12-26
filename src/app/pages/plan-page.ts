@@ -6,6 +6,7 @@ import { CrawlData } from '../data/crawl-data';
 import { directionsUrl } from '../data/maps';
 import { Clock } from '../time/clock';
 import { formatDate, formatTime } from '../time/sydney';
+import { EGGS } from './eggs';
 
 @Component({
   selector: 'app-plan-page',
@@ -14,6 +15,7 @@ import { formatDate, formatTime } from '../time/sydney';
   styleUrl: './plan-page.scss',
 })
 export class PlanPage {
+  protected readonly egg = EGGS.whatNext;
   private readonly data = inject(CrawlData);
   private readonly clock = inject(Clock);
 

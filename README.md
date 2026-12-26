@@ -19,6 +19,8 @@ Times are ISO 8601 with Sydney's summer offset: `2026-12-27T13:00:00+11:00`.
 {
   "updatedAt": "2026-12-27T14:10:00+11:00",
   "banner": "Running 20 minutes late",
+  "merge": { "James": "Jimbo" },
+  "hide": ["Some Joker"],
   "people": [
     {
       "id": "example",
@@ -34,7 +36,10 @@ Times are ISO 8601 with Sydney's summer offset: `2026-12-27T13:00:00+11:00`.
 
 - `updatedAt`: when you made the change. Shown on the Crew page.
 - `banner`: a message shown across the top of every page, or `null` for none.
-- `people`: add someone the first time they check in. `id` must be unique.
+- `merge`: optional. Shows everything logged under the first name as the second.
+- `hide`: optional. Names to leave off the list, whoever added them.
+- `people`: people the organiser has checked in. Most check themselves in on the Crew page, and
+  matching names are joined up automatically, ignoring case. Add someone the first time. `id` must be unique.
 - `log`: append an `in` when they join the crawl and an `out` when they leave it. It's for the crawl
   as a whole, not each venue. If they come back, add another `in`; don't delete old entries.
 
@@ -42,14 +47,14 @@ Times are ISO 8601 with Sydney's summer offset: `2026-12-27T13:00:00+11:00`.
 
 A `stops` list. Each stop has:
 
-| Field          | Notes                                                             |
-| -------------- | ----------------------------------------------------------------- |
-| `id`           | Unique, any text                                                  |
-| `name`         | Venue name. Used with `address` for the Google Maps link          |
-| `start`, `end` | Date-times as above. Order in the file doesn't matter             |
-| `address`      | Text                                                              |
-| `note`         | Optional text                                                     |
-| `status`       | `"confirmed"` or `"tbc"`                                          |
+| Field          | Notes                                                    |
+| -------------- | -------------------------------------------------------- |
+| `id`           | Unique, any text                                         |
+| `name`         | Venue name. Used with `address` for the Google Maps link |
+| `start`, `end` | Date-times as above. Order in the file doesn't matter    |
+| `address`      | Text                                                     |
+| `note`         | Optional text                                            |
+| `status`       | `"confirmed"` or `"tbc"`                                 |
 
 ### If you make a typo
 
@@ -79,8 +84,11 @@ Each person's drinks are stored in their browser's `localStorage`. The group tot
 counts from every phone through Firebase Firestore, with anonymous sign-in. Only the number of each
 type is sent, never names or notes. Anyone who opens the site can add to it.
 
-- `src/app/drinks/firebase-config.ts`: which Firebase project. Set it to `null` to turn the group
-  total off.
+Self check-ins live there too, as a name, a time and in or out. Each night starts empty at 5 am.
+Anyone who opens the site can read and add them, and a phone can undo its own.
+
+- `src/app/data/firebase-config.ts`: which Firebase project. Set it to `null` to turn the group
+  total and self check-ins off.
 - `firestore.rules`: who can read and write. It isn't deployed from here, so paste any change into
   the Firebase console under Firestore Database, Rules.
 

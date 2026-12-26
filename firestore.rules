@@ -1,25 +1,51 @@
 rules_version = '2';
 
-// The group drinks total. Each phone signs in anonymously and keeps one small tally per night:
-// how many of each kind, and nothing about who or what.
+// Phones sign in anonymously. Everything lives under the night it belongs to.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /nights/{night}/tallies/{uid} {
-      function isCount(n) {
-        return n is int && n >= 0 && n <= 50;
+    match /nights/{night} {
+      function isNight() {
+        return night.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$');
       }
 
-      allow read: if request.auth != null;
-      allow create, update: if request.auth != null
-        && request.auth.uid == uid
-        && night.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
-        && request.resource.data.keys().hasOnly(['beer', 'wine', 'spirits', 'cocktail', 'water'])
-        && request.resource.data.keys().hasAll(['beer', 'wine', 'spirits', 'cocktail', 'water'])
-        && isCount(request.resource.data.beer)
-        && isCount(request.resource.data.wine)
-        && isCount(request.resource.data.spirits)
-        && isCount(request.resource.data.cocktail)
-        && isCount(request.resource.data.water);
+      // One tally per phone: how many of each kind, and nothing about who or what.
+      match /drinks/{uid} {
+        function isCount(n) {
+          return n is int && n >= 0 && n <= 50;
+        }
+        function kinds() {
+          return ['beer', 'wine', 'spirits', 'cocktail', 'mocktail', 'water'];
+        }
+
+        allow read: if request.auth != null;
+        allow create, update: if request.auth != null
+          && request.auth.uid == uid
+          && isNight()
+          && request.resource.data.keys().hasOnly(kinds())
+          && request.resource.data.keys().hasAll(kinds())
+          && isCount(request.resource.data.beer)
+          && isCount(request.resource.data.wine)
+          && isCount(request.resource.data.spirits)
+          && isCount(request.resource.data.cocktail)
+          && isCount(request.resource.data.mocktail)
+          && isCount(request.resource.data.water);
+      }
+
+      // Check-ins and check-outs. Added to, never edited; a phone can undo its own.
+      match /checkins/{id} {
+        allow read: if request.auth != null;
+        allow create: if request.auth != null
+          && isNight()
+          && request.resource.data.keys().hasOnly(['name', 'type', 'at', 'by'])
+          && request.resource.data.keys().hasAll(['name', 'type', 'at', 'by'])
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.at == request.time
+          && request.resource.data.type in ['in', 'out']
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 30
+          && request.resource.data.name.matches('^[^ ](.*[^ ])?$');
+        allow delete: if request.auth != null && resource.data.by == request.auth.uid;
+      }
     }
   }
 }

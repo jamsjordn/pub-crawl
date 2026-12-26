@@ -26,7 +26,9 @@ describe('data files', () => {
   });
 
   it('treats an unknown status as unconfirmed', () => {
-    expect(parseItinerary({ stops: [{ ...goodStop, status: 'yep' }] })?.stops[0].status).toBe('tbc');
+    expect(parseItinerary({ stops: [{ ...goodStop, status: 'yep' }] })?.stops[0].status).toBe(
+      'tbc',
+    );
   });
 
   it('rejects files that are unusable as a whole', () => {
@@ -57,6 +59,13 @@ describe('data files', () => {
     expect(parsed).toMatchObject({ updatedAt: null, banner: null });
     expect(parsed?.people).toHaveLength(1);
     expect(parsed?.people[0].log).toHaveLength(1);
+  });
+
+  it('reads merges and hidden names, skipping junk', () => {
+    expect(
+      parseStatus({ people: [], merge: { James: 'Jimbo', Bad: 3 }, hide: ['Joker', 4] }),
+    ).toMatchObject({ merge: [{ from: 'James', to: 'Jimbo' }], hide: ['Joker'] });
+    expect(parseStatus({ people: [] })).toMatchObject({ merge: [], hide: [] });
   });
 
   it('encodes directions links', () => {

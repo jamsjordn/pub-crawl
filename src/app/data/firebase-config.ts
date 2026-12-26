@@ -5,8 +5,8 @@ export interface FirebaseConfig {
 }
 
 /**
- * The Firebase project behind the group total. These values are public identifiers, not secrets;
- * firestore.rules is what protects the data. Set this to null to switch the group total off.
+ * The Firebase project behind self check-ins and the group drinks total. These values are public identifiers, not secrets;
+ * firestore.rules is what protects the data. Set this to null to switch both off.
  */
 export const FIREBASE_CONFIG: FirebaseConfig | null = {
   apiKey: 'AIzaSyAu8uOp8ggIT5GIFvVqkGUMIO07Ku7NuUQ',

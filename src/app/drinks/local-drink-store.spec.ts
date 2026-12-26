@@ -80,6 +80,7 @@ describe('LocalDrinkStore', () => {
       wine: 0,
       spirits: 0,
       cocktail: 0,
+      mocktail: 0,
       water: 1,
     });
   });

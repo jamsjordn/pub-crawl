@@ -6,6 +6,69 @@
     }
   </header>
 
+  @if (list.enabled) {
+    <section class="you">
+      @if (list.me(); as me) {
+        <h2>{{ me.on ? "You're on the crawl" : "You've left the crawl" }}</h2>
+        <p>
+          {{ me.on ? 'Checked in as' : 'You were here as' }} {{ me.name }}.
+          @if (!list.live()) {
+            No signal right now.
+          }
+        </p>
+        <div class="actions">
+          <button matButton type="button" (click)="notMe()">Not {{ me.name }}?</button>
+          <button
+            matButton="filled"
+            type="button"
+            [disabled]="!list.ready()"
+            (click)="record(me.name, me.on ? 'out' : 'in')"
+          >
+            {{ me.on ? 'Check out' : 'Check back in' }}
+          </button>
+        </div>
+      } @else {
+        <h2>Here? Check in</h2>
+        <form (submit)="$event.preventDefault(); checkMeIn()">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>First name or nickname</mat-label>
+            <input
+              matInput
+              maxlength="30"
+              autocomplete="off"
+              autocapitalize="words"
+              enterkeyhint="done"
+              [value]="draft()"
+              (input)="draft.set($any($event.target).value)"
+            />
+          </mat-form-field>
+          <p>
+            @if (list.ready()) {
+              Anyone who opens this site can see it.
+            } @else {
+              Waiting for a signal.
+            }
+          </p>
+          <div class="actions">
+            <button matButton="filled" type="submit" [disabled]="!list.ready() || !draft().trim()">
+              Check in
+            </button>
+          </div>
+        </form>
+      }
+    </section>
+    <button
+      matButton="tonal"
+      class="mate"
+      type="button"
+      [disabled]="!list.ready()"
+      (click)="addMate()"
+    >
+      <mat-icon svgIcon="person_add" />
+      Check in a mate
+    </button>
+  }
+
   @for (group of groups(); track group.id) {
     <section [attr.aria-labelledby]="'crew-' + group.id">
       <h2 class="section-title" [id]="'crew-' + group.id">
@@ -15,12 +78,23 @@
         @for (member of group.members; track member.id) {
           <li>
             <span class="avatar" aria-hidden="true">{{ member.initial }}</span>
-            <div>
+            <div class="who">
               <p class="name">{{ member.name }}</p>
               @for (line of member.times; track $index) {
                 <p class="muted">{{ line }}</p>
               }
             </div>
+            @if (list.mateIds().has(member.id) && member.id !== list.me()?.id) {
+              <button
+                matButton
+                type="button"
+                [disabled]="!list.ready()"
+                [attr.aria-label]="(member.on ? 'Check out ' : 'Check back in ') + member.name"
+                (click)="record(member.name, member.on ? 'out' : 'in')"
+              >
+                {{ member.on ? 'Check out' : 'Back in' }}
+              </button>
+            }
           </li>
         }
       </ul>
@@ -30,7 +104,7 @@
       <section class="empty">
         <mat-icon svgIcon="groups" />
         <h2>No one's checked in yet</h2>
-        <p>Message the organiser when you arrive and your name will show up here.</p>
+        <p>“{{ egg.line }}”<br />{{ egg.by }}</p>
       </section>
     } @else if (loading()) {
       <mat-progress-bar mode="indeterminate" aria-label="Loading the crew" />

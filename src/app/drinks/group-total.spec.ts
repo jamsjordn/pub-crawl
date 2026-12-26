@@ -10,6 +10,7 @@ const tally = (counts: Partial<Tally> = {}): Tally => ({
   wine: 0,
   spirits: 0,
   cocktail: 0,
+  mocktail: 0,
   water: 0,
   ...counts,
 });
@@ -58,7 +59,7 @@ describe('GroupTotal', () => {
     await settle();
     expect(group.total()).toBeNull();
     expect(sent).toEqual([]);
-    await receive({ mine: null, others: [tally({ beer: 3, wine: 1, water: 2 })], live: true });
+    await receive({ mine: null, others: [tally({ beer: 3, mocktail: 1, water: 2 })], live: true });
     expect(group.total()).toEqual({ drinks: 5, waters: 3, live: true });
     expect(sent).toEqual([tally({ beer: 1, water: 1 })]);
   });
