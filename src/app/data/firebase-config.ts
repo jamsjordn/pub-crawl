@@ -17,4 +17,5 @@ export const FIREBASE_CONFIG: FirebaseConfig | null = {
 };
 
 /** The public half of the web push key pair. Null switches notifications off. */
-export const WEB_PUSH_KEY: string | null = null;
+export const WEB_PUSH_KEY: string | null =
+  'BGzcoKJD_8hTTl58vo9z6BXjICL8Ua6lV7DPxcyNcZZ-_nPGYbI1j7WnFI-QXl1O9B2ta5X43ZBkHpqBf3NXvr8';
