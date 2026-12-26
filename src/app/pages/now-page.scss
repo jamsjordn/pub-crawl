@@ -1,3 +1,5 @@
+@use '@angular/material' as mat;
+
 .hero {
   display: grid;
   gap: 8px;
@@ -38,7 +40,16 @@ h1 {
   display: block;
 }
 
-.directions {
+// Dark, because the usual button colour is the card's colour.
+.hero .directions {
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--mat-sys-on-primary-container),
+      filled-label-text-color: #ffdfb0,
+      filled-state-layer-color: #ffdfb0,
+      filled-ripple-color: rgb(255 223 176 / 12%),
+    )
+  );
   justify-self: start;
   min-height: 48px;
   margin-top: 12px;

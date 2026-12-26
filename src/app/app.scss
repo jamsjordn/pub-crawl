@@ -1,3 +1,5 @@
+@use '@angular/material' as mat;
+
 :host {
   --nav-height: calc(80px + env(safe-area-inset-bottom));
   display: block;
@@ -81,8 +83,8 @@
 
   .indicator,
   &:hover .indicator {
-    background: var(--mat-sys-secondary-container);
-    color: var(--mat-sys-on-secondary-container);
+    background: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
   }
 
   .tab-label {
@@ -113,6 +115,11 @@
 }
 
 .bandwagon {
+  @include mat.button-overrides(
+    (
+      text-label-text-color: var(--mat-sys-on-tertiary-container),
+    )
+  );
   background: var(--mat-sys-tertiary-container);
   color: var(--mat-sys-on-tertiary-container);
 

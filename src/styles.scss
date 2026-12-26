@@ -17,6 +17,49 @@ html {
       density: 0,
     )
   );
+
+  // Material darkens amber until white text works on it, which comes out brown. These keep it bright
+  // with dark text on top, and use plain charcoals in the dark theme.
+  @include mat.theme-overrides(
+    (
+      primary: light-dark(#a84f00, #ffa126),
+      on-primary: light-dark(#ffffff, #2b1700),
+      primary-container: #ffa126,
+      on-primary-container: #2b1700,
+      secondary: light-dark(#a84f00, #ffa126),
+      secondary-container: light-dark(#ffdfb0, #383734),
+      on-secondary-container: light-dark(#2b1700, #f1efe9),
+      background: light-dark(#fffdf8, #141413),
+      surface: light-dark(#fffdf8, #141413),
+      on-background: light-dark(#1d1b17, #eceae4),
+      on-surface: light-dark(#1d1b17, #eceae4),
+      on-surface-variant: light-dark(#55524a, #c9c6bd),
+      surface-container-low: light-dark(#fbf8f0, #1b1b1a),
+      surface-container: light-dark(#f8f2ea, #201f1e),
+      surface-container-high: light-dark(#f8f2ea, #2a2927),
+      surface-container-highest: light-dark(#eeeae0, #353431),
+      surface-variant: light-dark(#eeeae0, #3f3d39),
+      inverse-surface: light-dark(#32302b, #eceae4),
+      inverse-on-surface: light-dark(#f6f3ec, #32302b),
+      inverse-primary: light-dark(#ffa126, #a84f00),
+      outline: light-dark(#7d796e, #96928a),
+      outline-variant: light-dark(#d8d4c8, #45433e),
+      surface-tint: #ffa126,
+    )
+  );
+  @include mat.button-overrides(
+    (
+      filled-container-color: #ffa126,
+      filled-label-text-color: #2b1700,
+      filled-state-layer-color: #2b1700,
+      filled-ripple-color: rgb(43 23 0 / 12%),
+    )
+  );
+  @include mat.progress-bar-overrides(
+    (
+      active-indicator-color: #ffa126,
+    )
+  );
   height: 100%;
   -webkit-text-size-adjust: 100%;
 }
