@@ -20,7 +20,7 @@
     }
   </div>
 
-  @if (justAdded(); as added) {
+  @for (added of justAdded(); track added.drink.id) {
     <form class="added" (submit)="$event.preventDefault(); saveDraft()">
       <p class="added-title">{{ added.label }} added at {{ added.time }}</p>
       <mat-form-field appearance="outline" subscriptSizing="dynamic">

@@ -2,7 +2,7 @@
 
 A phone-first web app for a pub crawl on Sunday 27 December 2026: what's on now, the plan, who's
 on the crawl, and a private drinks tally. Built with Angular and Angular Material, hosted on
-GitHub Pages at <https://jamsjordn.github.io/pub-crawl/>.
+GitHub Pages at <https://jamesjordan.dev/pub-crawl/>.
 
 The repo and site are public. Use first names or nicknames only in the data files.
 

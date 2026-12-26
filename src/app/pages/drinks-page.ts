@@ -58,11 +58,13 @@ export class DrinksPage {
     return `${others} ${others === 1 ? 'drink' : 'drinks'}, ${waters} ${waters === 1 ? 'water' : 'waters'} today`;
   });
 
-  /** The freshly added drink, while it still wants a name. */
-  protected readonly justAdded = computed(() => {
-    const drink = this.store.drinks().find((item) => item.id === this.justAddedId());
-    return drink && describe(drink);
-  });
+  /** The freshly added drink, while it still wants a name. A list so each drink gets a new form. */
+  protected readonly justAdded = computed(() =>
+    this.store
+      .drinks()
+      .filter((drink) => drink.id === this.justAddedId())
+      .map(describe),
+  );
 
   /** Newest first, split by night. */
   protected readonly history = computed(() => {
