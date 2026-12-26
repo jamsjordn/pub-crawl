@@ -15,9 +15,61 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+    <!-- The loading screen, inline so it's up before anything else has downloaded. -->
+    <style>
+      .splash {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 16px;
+        color-scheme: light dark;
+        background: light-dark(#fff8f4, #18120b);
+        color: light-dark(#211b13, #ede0d4);
+        font-family: 'Roboto Variable', Roboto, system-ui, sans-serif;
+      }
+      .splash p {
+        margin: 0;
+        font-size: 28px;
+      }
+      .splash span {
+        position: absolute;
+        clip-path: inset(50%);
+      }
+      .splash svg {
+        width: 48px;
+        animation: splash-turn 1.6s linear infinite;
+      }
+      .splash circle {
+        fill: none;
+        stroke: light-dark(#825500, #ffb952);
+        stroke-width: 4;
+        stroke-linecap: round;
+        stroke-dasharray: 90 126;
+      }
+      @keyframes splash-turn {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
   </head>
   <body>
-    <app-root></app-root>
-    <noscript>Gooch Week needs JavaScript.</noscript>
+    <app-root>
+      <div class="splash" role="status">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" /></svg>
+        <p>Gooch Week</p>
+        <span>Loading</span>
+      </div>
+    </app-root>
+    <noscript>
+      <style>
+        .splash {
+          display: none !important;
+        }
+      </style>
+      Gooch Week needs JavaScript.
+    </noscript>
   </body>
 </html>

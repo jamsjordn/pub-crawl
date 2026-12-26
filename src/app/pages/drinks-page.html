@@ -12,6 +12,9 @@
         @if (!group.total()?.live) {
           <p>No signal, so this may be behind.</p>
         }
+      } @else if (group.loading()) {
+        <p>Adding everyone up</p>
+        <mat-progress-bar mode="indeterminate" aria-label="Loading the group total" />
       } @else {
         <p>Waiting for a signal to get the total.</p>
       }

@@ -47,7 +47,11 @@
   }
 
   <a class="crew-link" routerLink="/crew">
-    <mat-icon svgIcon="groups" />
+    @if (checkingCrew()) {
+      <mat-spinner diameter="24" aria-label="Loading" />
+    } @else {
+      <mat-icon svgIcon="groups" />
+    }
     <span>{{ crewLine() }}</span>
     <mat-icon svgIcon="chevron_right" />
   </a>
@@ -58,9 +62,16 @@
       <div>
         <h2 id="push-title">Get told when plans change</h2>
         <p>A notification when there's news or the times move. Nothing else.</p>
+        @if (push.busy()) {
+          <mat-progress-bar mode="indeterminate" aria-label="Turning on notifications" />
+        }
         <div class="prompt-actions">
           <button matButton="filled" type="button" [disabled]="push.busy()" (click)="turnOnPush()">
-            Turn on
+            @if (push.busy()) {
+              Turning on
+            } @else {
+              Turn on
+            }
           </button>
         </div>
       </div>
@@ -117,7 +128,7 @@
     <p class="push-on">
       Notifications are on.
       <button matButton type="button" [disabled]="push.busy()" (click)="turnOffPush()">
-        Turn off
+        {{ push.busy() ? 'Turning off' : 'Turn off' }}
       </button>
     </p>
   }

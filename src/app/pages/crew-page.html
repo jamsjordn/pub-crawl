@@ -38,6 +38,13 @@
             {{ me.on ? 'Check out' : 'Check back in' }}
           </button>
         </div>
+        @if (list.sending() && list.live()) {
+          <mat-progress-bar mode="indeterminate" aria-label="Sending" />
+        }
+      } @else if (list.loading()) {
+        <h2>Finding the crew</h2>
+        <p>Getting the latest check-ins.</p>
+        <mat-progress-bar mode="indeterminate" aria-label="Loading check-ins" />
       } @else {
         <h2>Here? Check in</h2>
         <form (submit)="$event.preventDefault(); checkMeIn()">
@@ -131,7 +138,9 @@
       </ul>
     </section>
   } @empty {
-    @if (loaded()) {
+    @if (list.loading()) {
+      <!-- The card above says so. -->
+    } @else if (loaded()) {
       <section class="empty">
         <mat-icon svgIcon="groups" />
         <h2>No one's checked in yet</h2>

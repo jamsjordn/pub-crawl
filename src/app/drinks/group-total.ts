@@ -1,6 +1,7 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Clock } from '../time/clock';
 import { nightOf } from '../time/sydney';
+import { patience } from '../ui/patience';
 import { DRINK_KINDS, countByKind } from './drink';
 import { DrinkStore } from './drink-store';
 import { GroupConnection, GroupUpdate, OPEN_GROUP, Tally } from './group-connection';
@@ -57,6 +58,13 @@ export class GroupTotal {
       live: update.live,
     };
   });
+
+  private readonly wait = patience(
+    this.clock.now,
+    computed(() => this.total() !== null),
+  );
+  /** Still getting the total, as opposed to having no signal. */
+  readonly loading = this.wait.loading;
 
   constructor() {
     const open = this.open;
@@ -116,6 +124,7 @@ export class GroupTotal {
 
     const window = globalThis.window;
     const online = () => {
+      this.wait.restart();
       if (!this.connection) {
         this.attempt.update((n) => n + 1);
       }

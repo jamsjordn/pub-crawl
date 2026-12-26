@@ -3,7 +3,8 @@ import { CrawlData } from '../data/crawl-data';
 import { CrewEvent } from '../data/models';
 import { Clock } from '../time/clock';
 import { nightOf } from '../time/sydney';
-import { CheckInConnection, CheckInUpdate, OPEN_CHECK_INS } from './checkin-connection';
+import { patience } from '../ui/patience';
+import { CheckInConnection, CheckInUpdate, OPEN_CHECK_INS, Sending } from './checkin-connection';
 import { CrewMember, deriveCrew } from './crew-status';
 import { mergePeople, nameKey, realName, tidyName, votesById } from './merge';
 import { BANDWAGON, COOLDOWN_MS, tally } from './votekick';
@@ -35,6 +36,12 @@ export class CrewList {
   readonly enabled = this.open !== null;
   /** False until this phone can check people in. */
   readonly ready = computed(() => this.connection() !== null && this.heardFromServer());
+  private readonly wait = patience(this.clock.now, this.ready);
+  /** Still getting tonight's check-ins, as opposed to having no signal. */
+  readonly loading = computed(() => this.enabled && this.wait.loading());
+  private readonly unsent = signal(0);
+  /** Something from this phone hasn't reached the server yet. */
+  readonly sending = computed(() => this.unsent() > 0);
   readonly live = computed(() => this.update()?.live ?? false);
 
   readonly crew = computed(() =>
@@ -136,6 +143,7 @@ export class CrewList {
     });
 
     const online = () => {
+      this.wait.restart();
       if (!untracked(this.connection)) {
         this.attempt.update((n) => n + 1);
       }
@@ -156,7 +164,7 @@ export class CrewList {
     if (!connection) {
       throw new Error('Not connected');
     }
-    return connection.add(tidyName(name), type);
+    return this.track(connection.add(tidyName(name), type));
   }
 
   /** When someone who's been booted can come back, or null if they're free to. */
@@ -176,7 +184,7 @@ export class CrewList {
     if (!connection) {
       throw new Error('Not connected');
     }
-    return connection.vote(tidyName(name));
+    return this.track(connection.vote(tidyName(name)));
   }
 
   /** Withdraws this phone's vote from the current round. Kicks that already happened stand. */
@@ -203,6 +211,13 @@ export class CrewList {
     if (!mates.some((mate) => nameKey(mate) === nameKey(name))) {
       this.remember({ me, mates: [...mates, tidyName(name)] });
     }
+  }
+
+  private track(item: Sending): Sending {
+    this.unsent.update((n) => n + 1);
+    const done = () => this.unsent.update((n) => n - 1);
+    item.sent.then(done, done);
+    return item;
   }
 
   private idOf(name: string): string {

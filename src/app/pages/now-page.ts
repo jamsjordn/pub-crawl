@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
 import { CrewList } from '../crew/crew-list';
@@ -14,7 +15,7 @@ import { hero } from './hero';
 
 @Component({
   selector: 'app-now-page',
-  imports: [MatButtonModule, MatIcon, MatProgressBar, RouterLink],
+  imports: [MatButtonModule, MatIcon, MatProgressBar, MatProgressSpinner, RouterLink],
   templateUrl: './now-page.html',
   styleUrl: './now-page.scss',
 })
@@ -35,7 +36,12 @@ export class NowPage {
     return itinerary && hero(itinerary.stops, this.clock.now());
   });
 
+  protected readonly checkingCrew = this.list.loading;
+
   protected readonly crewLine = computed(() => {
+    if (this.checkingCrew()) {
+      return "Checking who's here";
+    }
     const on = this.list.crew().on.length;
     return on === 0 ? "No one's checked in yet" : `${on} on the crawl`;
   });

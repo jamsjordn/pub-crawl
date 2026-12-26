@@ -1,7 +1,9 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { CrewList } from './crew/crew-list';
 import { VoteAction } from './crew/vote-action';
 import { CrawlData } from './data/crawl-data';
@@ -20,13 +22,22 @@ interface Tab {
 
 @Component({
   selector: 'app-root',
-  imports: [MatButtonModule, MatIcon, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [
+    MatButtonModule,
+    MatIcon,
+    MatProgressBar,
+    MatProgressSpinner,
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+  ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App {
   private readonly data = inject(CrawlData);
   private readonly clock = inject(Clock);
+  private readonly router = inject(Router);
   protected readonly update = inject(AppUpdate);
   protected readonly crew = inject(CrewList);
   protected readonly votes = inject(VoteAction);
@@ -54,8 +65,18 @@ export class App {
       : `${lead}. Updated ${formatAgo(stale.fetchedAt, this.clock.now())}.`;
   });
 
-  protected refresh(): void {
-    void this.data.refresh();
+  /** True while a page's code is still downloading. */
+  protected readonly opening = computed(() => this.router.currentNavigation() !== null);
+  protected readonly refreshing = signal(false);
+
+  protected async refresh(): Promise<void> {
+    if (this.refreshing()) {
+      return;
+    }
+    this.refreshing.set(true);
     this.update.check();
+    // Long enough to see that something happened, even on a good connection.
+    await Promise.all([this.data.refresh(), new Promise((resolve) => setTimeout(resolve, 600))]);
+    this.refreshing.set(false);
   }
 }

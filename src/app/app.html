@@ -1,8 +1,21 @@
 <header class="top">
   <span class="brand">Gooch Week</span>
-  <button matIconButton type="button" aria-label="Refresh" (click)="refresh()">
-    <mat-icon svgIcon="refresh" />
+  <button
+    matIconButton
+    type="button"
+    aria-label="Refresh"
+    [attr.aria-busy]="refreshing()"
+    (click)="refresh()"
+  >
+    @if (refreshing()) {
+      <mat-spinner diameter="24" aria-label="Refreshing" />
+    } @else {
+      <mat-icon svgIcon="refresh" />
+    }
   </button>
+  @if (opening()) {
+    <mat-progress-bar class="opening" mode="indeterminate" aria-label="Opening the page" />
+  }
 </header>
 
 <nav class="nav" aria-label="Main">

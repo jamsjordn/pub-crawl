@@ -5,6 +5,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import {
   DRINK_ICONS,
@@ -22,7 +23,14 @@ import { formatDate, formatTime, nightOf } from '../time/sydney';
 
 @Component({
   selector: 'app-drinks-page',
-  imports: [MatButtonModule, MatFormFieldModule, MatIcon, MatInputModule, MatRipple],
+  imports: [
+    MatButtonModule,
+    MatFormFieldModule,
+    MatIcon,
+    MatInputModule,
+    MatProgressBar,
+    MatRipple,
+  ],
   templateUrl: './drinks-page.html',
   styleUrl: './drinks-page.scss',
 })
