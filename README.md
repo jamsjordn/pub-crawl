@@ -59,6 +59,7 @@ A `stops` list, in visiting order. Each stop has:
 
 `menus` is optional: a list of `{ "name", "items" }`, where each item has a `name` and, if known, a
 `price` and an `about`, all text. A stop with menus gets a Menu button.
+`menuUrl` is an optional https link to the venue's own menu, and gets a button too.
 
 ### If you make a typo
 

@@ -106,6 +106,15 @@ describe('menus', () => {
     ).toEqual([{ name: 'Food', items: [{ name: 'Fries', price: '$10', about: null }] }]);
   });
 
+  it('links to an online menu, but only a web page', () => {
+    const link = (menuUrl: unknown) =>
+      parseItinerary({ stops: [{ name: 'A', menuUrl }] })?.stops[0].menuUrl;
+    expect(link('https://example.com/menu')).toBe('https://example.com/menu');
+    expect(link('javascript:alert(1)')).toBeNull();
+    expect(link('nope')).toBeNull();
+    expect(link(undefined)).toBeNull();
+  });
+
   it('is empty when there are none', () => {
     expect(menusOf(undefined)).toEqual([]);
   });

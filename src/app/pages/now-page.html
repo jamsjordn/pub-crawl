@@ -44,6 +44,19 @@
               Menu
             </button>
           }
+          @if (stop.menuUrl) {
+            <a
+              matButton="outlined"
+              class="menu online"
+              target="_blank"
+              rel="noopener"
+              [href]="stop.menuUrl"
+              [attr.aria-label]="'Online menu at ' + stop.name"
+            >
+              <mat-icon svgIcon="restaurant" />
+              {{ stop.menus?.length ? 'Online menu' : 'Menu' }}
+            </a>
+          }
         </div>
       }
       @if (hero.then; as then) {

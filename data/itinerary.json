@@ -87,7 +87,8 @@
       "approx": true,
       "address": "8-12 Sydney St, Marrickville NSW 2204",
       "note": "Not booked, walk-in",
-      "status": "tbc"
+      "status": "tbc",
+      "menuUrl": "https://www.meandu.app/hawkes/dine-in"
     },
     {
       "id": "philter",

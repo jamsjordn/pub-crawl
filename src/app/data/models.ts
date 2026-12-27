@@ -27,6 +27,8 @@ export interface Stop {
   readonly status: StopStatus;
   /** Usually none until someone gets there and sends a photo. */
   readonly menus?: readonly Menu[];
+  /** The venue's own online menu. */
+  readonly menuUrl?: string | null;
 }
 
 export interface Itinerary {
@@ -65,6 +67,12 @@ function isObject(value: unknown): value is Json {
 
 function text(value: unknown): string | null {
   return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
+}
+
+/** Only https, so a typo can't turn into something that isn't a web page. */
+function webLink(value: unknown): string | null {
+  const link = text(value);
+  return link !== null && URL.canParse(link) && new URL(link).protocol === 'https:' ? link : null;
 }
 
 function compact<T>(items: readonly (T | null)[]): T[] {
@@ -108,6 +116,7 @@ function parseStop(raw: unknown): Stop | null {
     // Anything we don't recognise is treated as unconfirmed, the safer assumption.
     status: raw['status'] === 'confirmed' ? 'confirmed' : 'tbc',
     menus: Array.isArray(raw['menus']) ? compact(raw['menus'].map(parseMenu)) : [],
+    menuUrl: webLink(raw['menuUrl']),
   };
 }
 
