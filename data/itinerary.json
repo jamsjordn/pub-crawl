@@ -87,7 +87,7 @@
       "approx": true,
       "address": "8-12 Sydney St, Marrickville NSW 2204",
       "note": "Not booked, walk-in",
-      "status": "tbc",
+      "status": "confirmed",
       "menuUrl": "https://www.meandu.app/hawkes/dine-in"
     },
     {
@@ -97,7 +97,7 @@
       "end": "2026-12-27T16:00:00+11:00",
       "approx": true,
       "address": "92-98 Sydenham Rd, Marrickville NSW 2204",
-      "status": "tbc"
+      "status": "confirmed"
     },
     {
       "id": "doom-juice",
