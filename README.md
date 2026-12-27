@@ -116,6 +116,9 @@ holding the JSON key from Firebase's project settings, and `WEB_PUSH_KEY` in
 
 iPhones only allow notifications once the site is on the home screen.
 
+`scripts/leavers.mjs` announces people who check themselves out. The Leavers workflow keeps it
+watching until 5 am. Start it from the Actions tab on the day.
+
 ## Deployment
 
 `.github/workflows/deploy.yml` runs on every push to `main`, or by hand from the Actions tab. In

@@ -66,7 +66,8 @@ export function compose(before, after, stops, now) {
   };
 }
 
-export async function run({ account, status, itinerary, now = Date.now(), log = console.log }) {
+/** Signs in as the sender. Good for ten minutes. */
+export async function connect(account, now = Date.now()) {
   const token = await accessToken(account, now);
   const root = `projects/${account.project_id}`;
   const db = `https://firestore.googleapis.com/v1/${root}/databases/(default)/documents`;
@@ -84,6 +85,12 @@ export async function run({ account, status, itinerary, now = Date.now(), log = 
     }
     return result.body;
   };
+  return { root, db, call, must };
+}
+
+export async function run({ account, status, itinerary, now = Date.now(), log = console.log }) {
+  const google = await connect(account, now);
+  const { db, call, must } = google;
 
   const after = snapshot(status, itinerary);
   const saved = await call(`${db}/push/state`);
@@ -117,6 +124,13 @@ export async function run({ account, status, itinerary, now = Date.now(), log = 
     return;
   }
 
+  // If nothing gets through this throws, leaving the state alone so the next run tries again.
+  await broadcast(google, message, log);
+  await save();
+}
+
+/** Sends a notification to everyone who's opted in, and forgets the phones that are gone. */
+export async function broadcast({ root, db, call, must }, message, log = console.log) {
   const phones = [];
   let page = '';
   do {
@@ -165,10 +179,8 @@ export async function run({ account, status, itinerary, now = Date.now(), log = 
     log([...problems].join('\n'));
   }
   if (problems.size > 0 && sent === 0) {
-    // Leave the state alone so the next run tries again.
     throw new Error('No notification got through.');
   }
-  await save();
 }
 
 async function accessToken(account, now) {

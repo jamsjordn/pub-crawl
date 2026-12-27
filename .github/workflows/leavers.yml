@@ -1,0 +1,36 @@
+name: Leavers
+
+# Announces people who check out. Start it by hand on the day. A job can only run for six hours, so
+# it hands over to a new one until 5 am.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: leavers
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - run: node scripts/leavers.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Carry on until 5 am
+        run: |
+          hour=$(TZ=Australia/Sydney date +%-H)
+          if [ "$hour" -lt 5 ] || [ "$hour" -ge 12 ]; then
+            gh workflow run leavers.yml --ref main --repo "$GITHUB_REPOSITORY"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
