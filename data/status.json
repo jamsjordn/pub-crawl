@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-27T15:09:58+11:00",
-  "banner": null,
+  "updatedAt": "2026-12-27T15:16:25+11:00",
+  "banner": "👀 Rumour has it someone has left.",
   "people": [
     {
       "id": "ben",
@@ -9,6 +9,16 @@
         {
           "at": "2026-12-27T12:58:28+11:00",
           "type": "in"
+        }
+      ]
+    },
+    {
+      "id": "bronson",
+      "name": "Bronson",
+      "log": [
+        {
+          "at": "2026-12-27T15:15:00+11:00",
+          "type": "out"
         }
       ]
     }
