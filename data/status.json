@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-27T19:27:45+11:00",
-  "banner": "🍹 There are Long Island iced teas at the Vic! Get a wriggle on. Vic on the Park, 2 Addison Rd, Marrickville.",
+  "updatedAt": "2026-12-27T22:48:55+11:00",
+  "banner": "🎸 Am I ever gonna see your face again? NO WAY, GET FUCKED, FUCK OFF! That's the crawl done. Get home safe, you terrible people.",
   "people": [
     {
       "id": "ben",
@@ -48,6 +48,66 @@
       "log": [
         {
           "at": "2026-12-27T18:30:56+11:00",
+          "type": "out"
+        }
+      ]
+    },
+    {
+      "id": "mark",
+      "name": "Mark",
+      "log": [
+        {
+          "at": "2026-12-27T22:48:55+11:00",
+          "type": "out"
+        }
+      ]
+    },
+    {
+      "id": "actually-enormous-robot",
+      "name": "Actually Enormous Robot ****",
+      "log": [
+        {
+          "at": "2026-12-27T22:48:55+11:00",
+          "type": "out"
+        }
+      ]
+    },
+    {
+      "id": "milly",
+      "name": "Milly",
+      "log": [
+        {
+          "at": "2026-12-27T22:48:55+11:00",
+          "type": "out"
+        }
+      ]
+    },
+    {
+      "id": "jp",
+      "name": "Jp",
+      "log": [
+        {
+          "at": "2026-12-27T22:48:55+11:00",
+          "type": "out"
+        }
+      ]
+    },
+    {
+      "id": "loz",
+      "name": "Loz",
+      "log": [
+        {
+          "at": "2026-12-27T22:48:55+11:00",
+          "type": "out"
+        }
+      ]
+    },
+    {
+      "id": "izzy",
+      "name": "Izzy",
+      "log": [
+        {
+          "at": "2026-12-27T22:48:55+11:00",
           "type": "out"
         }
       ]
