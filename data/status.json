@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-27T18:07:39+11:00",
-  "banner": "🎓 Pizza's is still hear. Pizza are still here. There is still pizza here. One would be remiss not to partake of a slice before the last of it is gone.",
+  "updatedAt": "2026-12-27T18:30:56+11:00",
+  "banner": "💨 Mass smoke bomb! Kerryn, Jimbob, Stuart and Elle have all left. Check the gutters, then check they're getting home okay.",
   "people": [
     {
       "id": "ben",
@@ -18,6 +18,36 @@
       "log": [
         {
           "at": "2026-12-27T15:15:00+11:00",
+          "type": "out"
+        }
+      ]
+    },
+    {
+      "id": "bobjim",
+      "name": "Bobjim",
+      "log": [
+        {
+          "at": "2026-12-27T18:30:56+11:00",
+          "type": "out"
+        }
+      ]
+    },
+    {
+      "id": "stort",
+      "name": "Stort",
+      "log": [
+        {
+          "at": "2026-12-27T18:30:56+11:00",
+          "type": "out"
+        }
+      ]
+    },
+    {
+      "id": "elle",
+      "name": "Elle",
+      "log": [
+        {
+          "at": "2026-12-27T18:30:56+11:00",
           "type": "out"
         }
       ]
