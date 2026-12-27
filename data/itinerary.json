@@ -97,7 +97,415 @@
       "end": "2026-12-27T16:00:00+11:00",
       "approx": true,
       "address": "92-98 Sydenham Rd, Marrickville NSW 2204",
-      "status": "confirmed"
+      "status": "confirmed",
+      "menus": [
+        {
+          "name": "Snacks and shares",
+          "items": [
+            {
+              "name": "Chips and gravy (v, gf, vgo)",
+              "price": "$16",
+              "about": "Gravy on the side, or aioli"
+            },
+            {
+              "name": "Spice bag",
+              "price": "$28",
+              "about": "Chicken tenders, sautéed capsicum, caramelised onion and sliced chilli tossed through hot chips and Philter spice mix, with curry dipping sauce"
+            },
+            {
+              "name": "Tuna ceviche (I, gf)",
+              "price": "$26",
+              "about": "Fresh tuna over creamy guacamole, chipotle mayo, capsicum, onion and ginger-miso dressing, with crisp tostadas"
+            },
+            {
+              "name": "Cauliflower bites (vg)",
+              "price": "$16",
+              "about": "Spiced and fried cauliflower florets with beetroot hummus"
+            },
+            {
+              "name": "Mozzarella sticks (v)",
+              "price": "$18",
+              "about": "Six crumbed and fried mozzarella sticks with Napolitana sauce"
+            },
+            {
+              "name": "Cheeseburger spring rolls",
+              "price": "$15",
+              "about": "Three spring rolls filled with the goodness of their classic burger. Extra roll $5"
+            },
+            {
+              "name": "Salt and pepper squid (I)",
+              "price": "$24",
+              "about": "Lightly fried squid with Sichuan pepper seasoning, aioli and lemon"
+            }
+          ]
+        },
+        {
+          "name": "Burgers, all with chips",
+          "items": [
+            {
+              "name": "Classic (gfo)",
+              "price": "$26",
+              "about": "Black Forest Smokehouse beef patty, double American cheese, onion, pickles, Golden State mustard and ketchup on a milk bun"
+            },
+            {
+              "name": "Deluxe (gfo)",
+              "price": "$26",
+              "about": "Black Forest Smokehouse beef patty, American cheese, lettuce, tomato, onion, pickles and burger sauce on a milk bun"
+            },
+            {
+              "name": "PFC",
+              "price": "$26",
+              "about": "Philter fried chicken breast, American cheese, pickles, slaw, jalapeño and chipotle mayo on a milk bun"
+            },
+            {
+              "name": "Phrango (gfo)",
+              "price": "$26",
+              "about": "Portuguese-style grilled chicken breast, American cheese, lettuce and aioli on a milk bun. Mild or hot"
+            },
+            {
+              "name": "Philter-o-Phish (I)",
+              "price": "$25",
+              "about": "XPA battered flathead tails, shredded lettuce and American cheese, topped with tartare on a milk bun"
+            },
+            {
+              "name": "Club Med (v, vgo)",
+              "price": "$22",
+              "about": "Crumbed eggplant patty, rocket, tomato and red onion salsa verde on a milk bun"
+            },
+            {
+              "name": "Make it a double",
+              "price": "+$6"
+            },
+            {
+              "name": "Add bacon, cheese or extra sauce",
+              "price": "+$3 each"
+            },
+            {
+              "name": "Vegan or gluten free bun",
+              "price": "+$2"
+            }
+          ]
+        },
+        {
+          "name": "Plates",
+          "items": [
+            {
+              "name": "Souvlaki plate (gfo)",
+              "price": "$36",
+              "about": "Chicken souvlaki, toasted pita, tzatziki, chips and house salad. Serves two or more. Extra skewers $7, extra pita $4"
+            },
+            {
+              "name": "Chicken schnitzel",
+              "price": "$27",
+              "about": "House-made chicken schnitzel, chips, house salad and gravy"
+            },
+            {
+              "name": "Chicken parmy",
+              "price": "$32",
+              "about": "House-made chicken schnitzel smothered in Napolitana sauce, ham and melted mozzarella, with chips and house salad"
+            },
+            {
+              "name": "Phish and chips (I)",
+              "price": "$28",
+              "about": "XPA battered flathead with chips, house salad and tartare sauce"
+            },
+            {
+              "name": "Original fish tacos (I, gfo)",
+              "price": "$24",
+              "about": "Three tacos with grilled flathead, pico de gallo, lime and chipotle crema. Flour or corn tortillas"
+            },
+            {
+              "name": "Tofu and greens bowl (vg)",
+              "price": "$20",
+              "about": "Tofu, green beans, broccolini and red onion tossed in bright ginger-miso dressing, topped with chilli and fried shallots"
+            },
+            {
+              "name": "Summer house salad (gf, v, vgo)",
+              "price": "$16",
+              "about": "Mixed leaves, cherry tomatoes, red onion, cucumber, olives and feta with vinaigrette. Add chicken +$7"
+            }
+          ]
+        },
+        {
+          "name": "Chicken wings and tenders",
+          "items": [
+            {
+              "name": "Wings, half kilo",
+              "price": "$18",
+              "about": "Pick a style and one sauce"
+            },
+            {
+              "name": "Wings, one kilo",
+              "price": "$30",
+              "about": "Pick a style and one sauce"
+            },
+            {
+              "name": "Wing styles",
+              "about": "The OG: sweet and spicy BBQ, mild or hot. PFC: classic Philter fried chicken. Alabama dry rub (gfo). K-Pop: crispy Korean-style in spicy-sweet gochujang"
+            },
+            {
+              "name": "PFC tenders, half dozen",
+              "price": "$18",
+              "about": "With your pick of sauce"
+            },
+            {
+              "name": "PFC tenders, dozen to share",
+              "price": "$30",
+              "about": "With your pick of sauce"
+            },
+            {
+              "name": "Sauces",
+              "price": "Extra +$3",
+              "about": "OG, gochujang, blue cheese, ranch, aioli, chipotle mayo or house hot sauce"
+            }
+          ]
+        },
+        {
+          "name": "Pizza",
+          "items": [
+            {
+              "name": "Margherita (v, vgo)",
+              "price": "$20",
+              "about": "Mozzarella, cherry tomato, basil and oregano on tomato base"
+            },
+            {
+              "name": "Pepperoni",
+              "price": "$23",
+              "about": "Pepperoni and mozzarella on tomato base"
+            },
+            {
+              "name": "Hawaiian",
+              "price": "$23",
+              "about": "Smoked leg ham, pineapple and mozzarella on tomato base"
+            },
+            {
+              "name": "Vego (v, vgo)",
+              "price": "$23",
+              "about": "Mushroom, onion, olives, capsicum, artichoke and mozzarella on tomato base"
+            },
+            {
+              "name": "Phucking Hot",
+              "price": "$28",
+              "about": "Smoked leg ham, pepperoni, sausage, onion, jalapeño, mozzarella and chilli flakes on spicy tomato base"
+            },
+            {
+              "name": "Crudo",
+              "price": "$28",
+              "about": "Prosciutto, charred onion and mozzarella topped with truffle-infused rocket on tomato base"
+            },
+            {
+              "name": "Meatlovers",
+              "price": "$28",
+              "about": "Pepperoni, sausage, ham, grilled chicken and mozzarella on sweet and smoky BBQ or tomato base"
+            },
+            {
+              "name": "Supreme",
+              "price": "$28",
+              "about": "Pepperoni, ham, sausage, mushrooms, capsicum, olives, onion and mozzarella on tomato base"
+            },
+            {
+              "name": "Sicilian dreams",
+              "price": "$27",
+              "about": "Roasted eggplant and zucchini, mozzarella, ricotta and extra virgin olive oil on tomato base"
+            },
+            {
+              "name": "Diavola",
+              "price": "$28",
+              "about": "Spicy Calabrese sausage, olives, mozzarella and chilli flakes on tomato base"
+            },
+            {
+              "name": "Add a veggie topping",
+              "price": "+$2 each",
+              "about": "Olives, onion, pineapple, mushroom, capsicum, jalapeño, cherry tomato or artichoke"
+            },
+            {
+              "name": "Add a meat topping",
+              "price": "+$3 each",
+              "about": "Pepperoni, sausage, smoked leg ham, grilled chicken or prosciutto"
+            },
+            {
+              "name": "Gluten free base",
+              "price": "+$3",
+              "about": "Dairy-free cheese is available on any pizza"
+            }
+          ]
+        },
+        {
+          "name": "Beer, cider and non-alcoholic",
+          "items": [
+            {
+              "name": "Heaps Normal XPA (non-alc)",
+              "price": "$10"
+            },
+            {
+              "name": "Drivers Lager (non-alc)",
+              "price": "$10"
+            },
+            {
+              "name": "Philter XPA Lite (2.1%)",
+              "price": "$8"
+            },
+            {
+              "name": "Phresh Alcoholic Beverage (gf, low cal)",
+              "price": "$10.50"
+            },
+            {
+              "name": "Willie Smiths Organic Cider",
+              "price": "$11"
+            },
+            {
+              "name": "Magners Irish Cider",
+              "price": "$10.50"
+            }
+          ]
+        },
+        {
+          "name": "Cocktails",
+          "items": [
+            {
+              "name": "Espresso martini",
+              "price": "$20",
+              "about": "Fresh Double Roasters espresso, vodka, Kahlua"
+            },
+            {
+              "name": "Margarita",
+              "price": "$20",
+              "about": "Tequila, triple sec, lime. Make it spicy for $1"
+            },
+            {
+              "name": "Tommy's margarita",
+              "price": "$20",
+              "about": "Tequila, agave syrup, lime"
+            },
+            {
+              "name": "Aperol spritz",
+              "price": "$19",
+              "about": "Aperol, prosecco, orange"
+            },
+            {
+              "name": "St Hugo spritz",
+              "price": "$22",
+              "about": "St Germain, Archie Rose lemon scented gum gin, prosecco, cucumber"
+            },
+            {
+              "name": "French martini",
+              "price": "$20",
+              "about": "Vanilla vodka, crème de mûre, blackberries"
+            },
+            {
+              "name": "Cherry cola highball",
+              "price": "$21",
+              "about": "Buffalo Trace, Disaronno, raspberry, cola"
+            },
+            {
+              "name": "Cucumber sour",
+              "price": "$22",
+              "about": "Poor Toms Sydney gin, St Germain, cucumber, mint"
+            },
+            {
+              "name": "White Lotus",
+              "price": "$21",
+              "about": "White cane, vanilla vodka, mango nectar"
+            },
+            {
+              "name": "Pink gin sour",
+              "price": "$23",
+              "about": "Poor Toms strawberry gin, strawberry syrup"
+            },
+            {
+              "name": "Slushie of the week",
+              "about": "Ask at the bar"
+            }
+          ]
+        },
+        {
+          "name": "Wine: 150 mL, 250 mL, bottle",
+          "items": [
+            {
+              "name": "Nambucca Sauvignon Blanc 2025",
+              "price": "$14, $22, $61",
+              "about": "Marlborough, NZ"
+            },
+            {
+              "name": "Flametree 'Embers' Chardonnay 2025",
+              "price": "$15, $24, $65",
+              "about": "Margaret River, WA"
+            },
+            {
+              "name": "Tavo Pinot Grigio 2025",
+              "price": "$15, $24, $65",
+              "about": "Veneto, Italy"
+            },
+            {
+              "name": "Atlas 172 Riesling 2025",
+              "price": "$17, $27, $73",
+              "about": "Clare Valley, SA"
+            },
+            {
+              "name": "Carpe Horam Rosé 2025",
+              "price": "$16, $25, $70",
+              "about": "Côtes de Provence, France"
+            },
+            {
+              "name": "Teusner 'The G' Grenache 2024",
+              "price": "$17, $28, $76",
+              "about": "Chilled red. Barossa Valley, SA"
+            },
+            {
+              "name": "Doom Juice Rouge 2025",
+              "price": "$15, $23, $63",
+              "about": "Natural chilled red. Riverland, SA"
+            },
+            {
+              "name": "Golding 'The Purveyor' Pinot Noir 2025",
+              "price": "$16, $25, $70",
+              "about": "Adelaide Hills, SA"
+            },
+            {
+              "name": "Nova Vita 'Firebird' Sangiovese 2024",
+              "price": "$14, $22, $63",
+              "about": "Adelaide Hills, SA"
+            },
+            {
+              "name": "Teusner Wark Family Shiraz 2023",
+              "price": "$16, $25, $70",
+              "about": "Barossa Valley, SA"
+            }
+          ]
+        },
+        {
+          "name": "Sparkling: glass, bottle",
+          "items": [
+            {
+              "name": "Ms Bella Prosecco",
+              "price": "$13, $57",
+              "about": "South East Australia"
+            },
+            {
+              "name": "Serenello Prosecco",
+              "price": "$16, $72",
+              "about": "Treviso, Italy"
+            }
+          ]
+        },
+        {
+          "name": "What the labels mean",
+          "items": [
+            {
+              "name": "v, vg, vgo",
+              "about": "Vegetarian, vegan, vegan option"
+            },
+            {
+              "name": "gf, gfo",
+              "about": "Gluten free, gluten free option"
+            },
+            {
+              "name": "I",
+              "about": "International"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "doom-juice",
