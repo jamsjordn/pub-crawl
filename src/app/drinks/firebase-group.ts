@@ -30,7 +30,21 @@ export async function openFirebaseGroup(
     },
     onLost,
   );
-  return { send: (tally) => setDoc(doc(tallies, uid), tally), close };
+  const send = async (tally: Tally) => {
+    const { cigarette, ...drinks } = tally;
+    if (cigarette > 0) {
+      try {
+        return await setDoc(doc(tallies, uid), tally);
+      } catch (error) {
+        if ((error as { code?: string }).code !== 'permission-denied') {
+          throw error;
+        }
+        // The published rules may predate cigarettes. The drinks still count.
+      }
+    }
+    return setDoc(doc(tallies, uid), drinks);
+  };
+  return { send, close };
 }
 
 function toTally(data: Record<string, unknown>): Tally {

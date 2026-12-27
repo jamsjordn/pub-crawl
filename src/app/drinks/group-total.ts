@@ -55,6 +55,7 @@ export class GroupTotal {
     return {
       drinks: all.reduce((total, tally) => total + sum(tally), 0),
       waters: all.reduce((total, tally) => total + tally.water, 0),
+      smokes: all.reduce((total, tally) => total + tally.cigarette, 0),
       live: update.live,
     };
   });
@@ -150,7 +151,15 @@ export class GroupTotal {
   }
 }
 
-const EMPTY: Tally = { beer: 0, wine: 0, spirits: 0, cocktail: 0, mocktail: 0, water: 0 };
+const EMPTY: Tally = {
+  beer: 0,
+  wine: 0,
+  spirits: 0,
+  cocktail: 0,
+  mocktail: 0,
+  water: 0,
+  cigarette: 0,
+};
 
 function sameTally(a: Tally, b: Tally): boolean {
   return DRINK_KINDS.every((kind) => a[kind] === b[kind]);

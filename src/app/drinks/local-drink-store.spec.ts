@@ -82,6 +82,7 @@ describe('LocalDrinkStore', () => {
       cocktail: 0,
       mocktail: 0,
       water: 1,
+      cigarette: 0,
     });
   });
 });

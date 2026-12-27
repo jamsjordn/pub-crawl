@@ -67,13 +67,13 @@ export class DrinksPage {
 
   protected readonly summary = computed(() => {
     const drinks = this.tonightsDrinks();
-    const waters = drinks.filter((drink) => drink.kind === 'water').length;
-    return `${tallyLine(drinks.length - waters, waters)} today`;
+    const { water, cigarette } = countByKind(drinks);
+    return `${tallyLine(drinks.length - water - cigarette, water, cigarette)} today`;
   });
 
   protected readonly groupLine = computed(() => {
     const total = this.group.total();
-    return total && tallyLine(total.drinks, total.waters);
+    return total && tallyLine(total.drinks, total.waters, total.smokes);
   });
 
   /** The freshly added drink, while it still wants a name. A list so each drink gets a new form. */
@@ -110,7 +110,8 @@ export class DrinksPage {
       const first = !this.tonightsDrinks().some((drink) => drink.kind === kind);
       const drink = await this.store.add(kind);
       this.addedEgg.set((first && FIRST_DRINK[kind]) || null);
-      this.justAddedId.set(drink.id);
+      // Nobody needs to name a cigarette.
+      this.justAddedId.set(kind === 'cigarette' ? null : drink.id);
     });
   }
 
@@ -158,8 +159,9 @@ export class DrinksPage {
   }
 }
 
-function tallyLine(drinks: number, waters: number): string {
-  return `${drinks} ${drinks === 1 ? 'drink' : 'drinks'}, ${waters} ${waters === 1 ? 'water' : 'waters'}`;
+function tallyLine(drinks: number, waters: number, smokes: number): string {
+  const smoked = smokes === 0 ? '' : `, ${smokes} ${smokes === 1 ? 'smoke' : 'smokes'}`;
+  return `${drinks} ${drinks === 1 ? 'drink' : 'drinks'}, ${waters} ${waters === 1 ? 'water' : 'waters'}${smoked}`;
 }
 
 function describe(drink: Drink) {

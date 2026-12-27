@@ -12,6 +12,7 @@ const tally = (counts: Partial<Tally> = {}): Tally => ({
   cocktail: 0,
   mocktail: 0,
   water: 0,
+  cigarette: 0,
   ...counts,
 });
 const drink = (kind: DrinkKind, at = Date.now()): Drink => ({
@@ -55,13 +56,17 @@ describe('GroupTotal', () => {
 
   it('adds this phone to everyone else, and sends counts only', async () => {
     const { drinks, sent, group, settle, receive } = await setup();
-    drinks.set([drink('beer'), drink('water')]);
+    drinks.set([drink('beer'), drink('water'), drink('cigarette')]);
     await settle();
     expect(group.total()).toBeNull();
     expect(sent).toEqual([]);
-    await receive({ mine: null, others: [tally({ beer: 3, mocktail: 1, water: 2 })], live: true });
-    expect(group.total()).toEqual({ drinks: 5, waters: 3, live: true });
-    expect(sent).toEqual([tally({ beer: 1, water: 1 })]);
+    await receive({
+      mine: null,
+      others: [tally({ beer: 3, mocktail: 1, water: 2, cigarette: 2 })],
+      live: true,
+    });
+    expect(group.total()).toEqual({ drinks: 5, waters: 3, smokes: 3, live: true });
+    expect(sent).toEqual([tally({ beer: 1, water: 1, cigarette: 1 })]);
   });
 
   it('sends nothing when there is nothing to add, and corrects a stale tally', async () => {
@@ -98,7 +103,7 @@ describe('GroupTotal', () => {
     const { group, receive } = await setup();
     await receive({ mine: null, others: [tally({ beer: 4 })], live: true });
     await receive({ mine: null, others: [tally({ beer: 4 })], live: false });
-    expect(group.total()).toEqual({ drinks: 4, waters: 0, live: false });
+    expect(group.total()).toEqual({ drinks: 4, waters: 0, smokes: 0, live: false });
   });
 
   it('tries again when it cannot connect', async () => {

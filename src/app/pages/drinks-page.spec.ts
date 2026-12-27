@@ -63,6 +63,14 @@ describe('DrinksPage', () => {
     expect(root.textContent).toContain('Shared with the crew');
   });
 
+  it('counts cigarettes apart from drinks, without asking what they were', async () => {
+    const { root, click } = await setup();
+    await click('.tile.beer');
+    await click('.tile.cigarette');
+    expect(root.textContent).toContain('1 drink, 0 waters, 1 smoke today');
+    expect(root.querySelector('.added')).toBeNull();
+  });
+
   it('keeps a half-typed note for the right drink when another is added', async () => {
     const { root, click, store } = await setup();
     await click('.tile.beer');
