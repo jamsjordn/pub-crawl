@@ -15,7 +15,7 @@ import { CrawlData } from '../data/crawl-data';
 import { CrewEvent } from '../data/models';
 import { Clock } from '../time/clock';
 import { formatAgo, formatTime } from '../time/sydney';
-import { BACK_AGAIN, EGGS, NO_SIGNAL } from './eggs';
+import { EGGS, NO_SIGNAL } from './eggs';
 
 function describe(member: CrewMember, ban: number | null) {
   const times = [
@@ -140,7 +140,7 @@ export class CrewPage {
     try {
       const { sent, undo } = this.list.record(name, type);
       const done = this.snackBar.open(
-        `${name} checked ${type}${this.list.live() ? '' : '. Keep the app open until you have signal'}${comeback ? `. “${BACK_AGAIN.line}”` : ''}`,
+        `${name} checked ${type}${this.list.live() ? '' : '. Keep the app open until you have signal'}${comeback ? `. “${EGGS.backAgain.line}”` : ''}`,
         'Undo',
         { duration: 8000 },
       );

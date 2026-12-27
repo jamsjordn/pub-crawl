@@ -14,6 +14,7 @@ export const WHAT_NEXT: readonly Quote[] = [
   { line: 'We have the chance to turn the pages over', by: 'John Farnham' },
   { line: 'Where do we go now?', by: "Guns N' Roses" },
   { line: 'One more time', by: 'Daft Punk' },
+  { line: 'Your disco needs you', by: 'Kylie' },
   { line: "It's a long way to the top", by: 'AC/DC' },
 ];
 
@@ -50,10 +51,11 @@ export const BOOTED: readonly Quote[] = [
 ];
 
 export const BOOTS: Quote = { line: "These boots are made for walkin'", by: 'Nancy Sinatra' };
-export const BACK_AGAIN: Quote = {
-  line: 'I get knocked down, but I get up again',
-  by: 'Chumbawamba',
-};
+/** For coming back after a boot. */
+export const BACK_AGAIN: readonly Quote[] = [
+  { line: 'Better the devil you know', by: 'Kylie' },
+  { line: 'I get knocked down, but I get up again', by: 'Chumbawamba' },
+];
 export const NO_SIGNAL: Quote = { line: 'The waiting is the hardest part', by: 'Tom Petty' };
 
 /** For the first of the night, so they stay funny. */
@@ -72,4 +74,5 @@ export const EGGS = {
   allOver: pick(ALL_OVER),
   nobodyHere: pick(NOBODY_HERE),
   booted: pick(BOOTED),
+  backAgain: pick(BACK_AGAIN),
 };

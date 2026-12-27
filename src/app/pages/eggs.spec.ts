@@ -6,6 +6,7 @@ import { CrawlData } from '../data/crawl-data';
 import { Stop } from '../data/models';
 import { Clock } from '../time/clock';
 import { CrewPage } from './crew-page';
+import { EGGS } from './eggs';
 import { hero } from './hero';
 
 describe('last drinks', () => {
@@ -28,7 +29,7 @@ describe('checking back in', () => {
     [true, 'in', true],
     [false, 'in', false],
     [true, 'out', false],
-  ] as const)('booted %s, checking %s: Chumbawamba %s', (kicked, type, sings) => {
+  ] as const)('booted %s, checking %s: sings %s', (kicked, type, sings) => {
     const open = vi.fn((_message: string) => ({ onAction: () => ({ subscribe: () => {} }) }));
     const list = {
       myName: () => 'Jo',
@@ -46,6 +47,6 @@ describe('checking back in', () => {
       ],
     });
     TestBed.runInInjectionContext(() => new CrewPage())['record']('Jo', type);
-    expect(open.mock.calls[0][0].includes('knocked down')).toBe(sings);
+    expect(open.mock.calls[0][0].includes(EGGS.backAgain.line)).toBe(sings);
   });
 });
