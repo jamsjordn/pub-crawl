@@ -6,7 +6,78 @@
       "start": "2026-12-27T12:00:00+11:00",
       "end": "2026-12-27T13:00:00+11:00",
       "address": "44 Sydenham Rd, Marrickville NSW 2204",
-      "status": "confirmed"
+      "status": "confirmed",
+      "menus": [
+        {
+          "name": "Pork 'N' Cheese, The Bifana Lab",
+          "items": [
+            {
+              "name": "Pork bifana",
+              "price": "$16, $20 with fries",
+              "about": "Grilled marinated pork with caramelised onions and mustard in a bread roll"
+            },
+            {
+              "name": "Veggie-fana",
+              "price": "$16, $20 with fries",
+              "about": "Roasted pumpkin, eggplant, artichoke, red peppers, sun-dried tomatoes and pesto in a toasted bread roll"
+            },
+            {
+              "name": "Portuguese chicken burger",
+              "price": "$16, $20 with fries",
+              "about": "Grilled smoky chicken breast fillet, cheese, lettuce, tomato, mayo and optional peri-peri in a burger bun"
+            },
+            {
+              "name": "Lab burger",
+              "price": "$19, $22 with fries",
+              "about": "Two smashed beef and chorizo patties, double cheese, lettuce, tomato, red onion, jalapeños and lab sauce in a brioche bun"
+            },
+            {
+              "name": "Luso-fana",
+              "price": "$19, $22 with fries",
+              "about": "Grilled marinated pork, caramelised onions, yellow mustard, fries, grilled chorizo, garlic aioli and spring onions in a bread roll"
+            },
+            {
+              "name": "House fries",
+              "price": "$10",
+              "about": "Sea salted fries"
+            },
+            {
+              "name": "Porko fries",
+              "price": "$13",
+              "about": "Sea salted fries topped with spicy chorizo, garlic aioli and spring onions"
+            },
+            {
+              "name": "Lab fries",
+              "price": "$13",
+              "about": "Sea salted fries topped with pickled vegetables"
+            },
+            {
+              "name": "Chorizo and fries",
+              "price": "$18",
+              "about": "Grilled spicy chorizo slices on sea salted fries, topped with pickled vegetables"
+            },
+            {
+              "name": "Lab sauce",
+              "price": "$4",
+              "about": "Spicy and creamy dipping sauce"
+            },
+            {
+              "name": "Extra fillet",
+              "price": "+$4",
+              "about": "On any roll or burger"
+            },
+            {
+              "name": "Add cheese",
+              "about": "On the bifana, veggie-fana or luso-fana. Ask for the price"
+            },
+            {
+              "name": "Slice of pineapple",
+              "price": "+$2",
+              "about": "On anything. Summer special"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "bob-hawke",

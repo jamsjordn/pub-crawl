@@ -91,3 +91,22 @@ describe('data files', () => {
     );
   });
 });
+
+describe('menus', () => {
+  const menusOf = (menus: unknown) =>
+    parseItinerary({ stops: [{ name: 'A', menus }] })?.stops[0].menus;
+
+  it('keeps what it can read', () => {
+    expect(
+      menusOf([
+        { name: 'Food', items: [{ name: 'Fries', price: '$10' }, { price: '$4' }, 'x'] },
+        { name: 'Empty', items: [] },
+        3,
+      ]),
+    ).toEqual([{ name: 'Food', items: [{ name: 'Fries', price: '$10', about: null }] }]);
+  });
+
+  it('is empty when there are none', () => {
+    expect(menusOf(undefined)).toEqual([]);
+  });
+});

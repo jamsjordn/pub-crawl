@@ -1,13 +1,16 @@
 import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { CrawlData } from '../data/crawl-data';
 import { directionsUrl } from '../data/maps';
+import { Stop } from '../data/models';
 import { Clock } from '../time/clock';
 import { stopState } from '../time/schedule';
 import { formatDate, formatSlot } from '../time/sydney';
 import { EGGS } from './eggs';
+import { MenuDialog } from './menu-dialog';
 
 @Component({
   selector: 'app-plan-page',
@@ -19,6 +22,7 @@ export class PlanPage {
   protected readonly egg = EGGS.whatNext;
   private readonly data = inject(CrawlData);
   private readonly clock = inject(Clock);
+  private readonly dialog = inject(MatDialog);
 
   protected readonly loading = computed(() => this.data.itineraryState() === 'loading');
 
@@ -39,4 +43,8 @@ export class PlanPage {
       })),
     };
   });
+
+  protected openMenu(stop: Stop): void {
+    this.dialog.open(MenuDialog, { data: stop, width: '480px', autoFocus: 'dialog' });
+  }
 }

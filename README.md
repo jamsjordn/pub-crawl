@@ -57,6 +57,9 @@ A `stops` list, in visiting order. Each stop has:
 | `note`         | Optional text                                                                                                  |
 | `status`       | `"confirmed"` or `"tbc"`                                                                                       |
 
+`menus` is optional: a list of `{ "name", "items" }`, where each item has a `name` and, if known, a
+`price` and an `about`, all text. A stop with menus gets a Menu button.
+
 ### If you make a typo
 
 Invalid JSON fails the deploy, so the last good version stays up. If a single stop or person is

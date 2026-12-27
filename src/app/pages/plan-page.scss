@@ -54,10 +54,16 @@ h2 {
   font: var(--mat-sys-title-large);
 }
 
-.directions {
-  justify-self: start;
-  min-height: 48px;
+.stop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 8px;
+
+  .directions,
+  .menu {
+    min-height: 48px;
+  }
 }
 
 .open-end {

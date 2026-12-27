@@ -2,6 +2,17 @@ import { parseInstant } from '../time/sydney';
 
 export type StopStatus = 'confirmed' | 'tbc';
 
+export interface MenuItem {
+  readonly name: string;
+  readonly price: string | null;
+  readonly about: string | null;
+}
+
+export interface Menu {
+  readonly name: string;
+  readonly items: readonly MenuItem[];
+}
+
 export interface Stop {
   readonly id: string;
   readonly name: string;
@@ -14,6 +25,8 @@ export interface Stop {
   readonly address: string;
   readonly note: string | null;
   readonly status: StopStatus;
+  /** Usually none until someone gets there and sends a photo. */
+  readonly menus?: readonly Menu[];
 }
 
 export interface Itinerary {
@@ -58,6 +71,21 @@ function compact<T>(items: readonly (T | null)[]): T[] {
   return items.filter((item): item is T => item !== null);
 }
 
+function parseMenuItem(raw: unknown): MenuItem | null {
+  const name = isObject(raw) ? text(raw['name']) : null;
+  return isObject(raw) && name !== null
+    ? { name, price: text(raw['price']), about: text(raw['about']) }
+    : null;
+}
+
+function parseMenu(raw: unknown): Menu | null {
+  if (!isObject(raw) || !Array.isArray(raw['items'])) {
+    return null;
+  }
+  const items = compact(raw['items'].map(parseMenuItem));
+  return items.length > 0 ? { name: text(raw['name']) ?? 'Menu', items } : null;
+}
+
 function parseStop(raw: unknown): Stop | null {
   if (!isObject(raw)) {
     return null;
@@ -79,6 +107,7 @@ function parseStop(raw: unknown): Stop | null {
     note: text(raw['note']),
     // Anything we don't recognise is treated as unconfirmed, the safer assumption.
     status: raw['status'] === 'confirmed' ? 'confirmed' : 'tbc',
+    menus: Array.isArray(raw['menus']) ? compact(raw['menus'].map(parseMenu)) : [],
   };
 }
 

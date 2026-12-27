@@ -50,9 +50,25 @@ h1 {
       filled-ripple-color: rgb(255 223 176 / 12%),
     )
   );
-  justify-self: start;
-  min-height: 48px;
+}
+
+.stop-actions {
+  @include mat.button-overrides(
+    (
+      outlined-label-text-color: var(--mat-sys-on-primary-container),
+      outlined-outline-color: var(--mat-sys-on-primary-container),
+      outlined-state-layer-color: var(--mat-sys-on-primary-container),
+    )
+  );
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 12px;
+
+  .directions,
+  .menu {
+    min-height: 48px;
+  }
 }
 
 .then {

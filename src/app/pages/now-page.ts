@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
@@ -8,10 +9,12 @@ import { RouterLink } from '@angular/router';
 import { CrewList } from '../crew/crew-list';
 import { CrawlData } from '../data/crawl-data';
 import { directionsUrl } from '../data/maps';
+import { Stop } from '../data/models';
 import { Clock } from '../time/clock';
 import { Install } from '../ui/install';
 import { Push } from '../ui/push';
 import { hero } from './hero';
+import { MenuDialog } from './menu-dialog';
 
 @Component({
   selector: 'app-now-page',
@@ -24,6 +27,7 @@ export class NowPage {
   private readonly clock = inject(Clock);
   private readonly list = inject(CrewList);
 
+  private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
   protected readonly install = inject(Install);
   protected readonly push = inject(Push);
@@ -45,6 +49,10 @@ export class NowPage {
     const on = this.list.crew().on.length;
     return on === 0 ? "No one's checked in yet" : `${on} on the crawl`;
   });
+
+  protected openMenu(stop: Stop): void {
+    this.dialog.open(MenuDialog, { data: stop, width: '480px', autoFocus: 'dialog' });
+  }
 
   protected async turnOnPush(): Promise<void> {
     const result = await this.push.turnOn();
