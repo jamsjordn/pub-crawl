@@ -1,7 +1,18 @@
 {
-  "updatedAt": "2026-12-27T12:54:24+11:00",
-  "banner": "🥾 Ben's been booted. He can buy his way back in with a round for the crew.",
-  "people": [],
+  "updatedAt": "2026-12-27T12:58:28+11:00",
+  "banner": "🍺 Last round at Batch! Get your orders in.",
+  "people": [
+    {
+      "id": "ben",
+      "name": "Ben",
+      "log": [
+        {
+          "at": "2026-12-27T12:58:28+11:00",
+          "type": "in"
+        }
+      ]
+    }
+  ],
   "merge": {
     "Bn": "Ben",
     "Ben The ****": "Ben"
