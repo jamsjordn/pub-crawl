@@ -511,7 +511,7 @@
       "id": "village-days",
       "name": "Village Days' Lager Hall",
       "start": "2026-12-27T16:18:00+11:00",
-      "end": "2026-12-27T17:20:00+11:00",
+      "end": "2026-12-27T17:25:00+11:00",
       "approx": true,
       "address": "11-13 Brompton St, Marrickville NSW 2204",
       "status": "confirmed"
@@ -519,11 +519,11 @@
     {
       "id": "grifter",
       "name": "The Grifter Brewing Co",
-      "start": "2026-12-27T17:20:00+11:00",
-      "end": "2026-12-27T18:20:00+11:00",
+      "start": "2026-12-27T17:35:00+11:00",
+      "end": "2026-12-27T18:35:00+11:00",
       "approx": true,
       "address": "1/391-397 Enmore Rd, Marrickville NSW 2204",
-      "status": "tbc"
+      "status": "confirmed"
     }
   ]
 }
