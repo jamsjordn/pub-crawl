@@ -9,6 +9,9 @@
       <h2 id="group-title">The group today</h2>
       @if (groupLine(); as line) {
         <p class="group-total" aria-live="polite">{{ line }}</p>
+        @if (groupExtras(); as extras) {
+          <p class="group-extras">{{ extras }}</p>
+        }
         @if (!group.total()?.live) {
           <p>No signal, so this may be behind.</p>
         }

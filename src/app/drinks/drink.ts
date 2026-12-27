@@ -1,6 +1,10 @@
 import { IconName } from '../ui/icons';
 
-/** Everything the Drinks page counts. Cigarettes go in the same list but never count as drinks. */
+/** Counted alongside the drinks, but never as drinks. */
+export const EXTRA_KINDS = ['cigarette', 'piss', 'shit'] as const;
+export type ExtraKind = (typeof EXTRA_KINDS)[number];
+
+/** Everything the Drinks page counts. */
 export const DRINK_KINDS = [
   'beer',
   'wine',
@@ -8,7 +12,7 @@ export const DRINK_KINDS = [
   'cocktail',
   'mocktail',
   'water',
-  'cigarette',
+  ...EXTRA_KINDS,
 ] as const;
 export type DrinkKind = (typeof DRINK_KINDS)[number];
 
@@ -28,6 +32,8 @@ export const DRINK_LABELS: Record<DrinkKind, string> = {
   mocktail: 'Mocktail',
   water: 'Water',
   cigarette: 'Cigarette',
+  piss: 'Piss',
+  shit: 'Shit',
 };
 
 export const DRINK_ICONS: Record<DrinkKind, IconName> = {
@@ -38,10 +44,20 @@ export const DRINK_ICONS: Record<DrinkKind, IconName> = {
   mocktail: 'nutrition',
   water: 'water_full',
   cigarette: 'smoking_rooms',
+  piss: 'wc',
+  shit: 'gastroenterology',
 };
 
+export function isExtra(kind: DrinkKind): kind is ExtraKind {
+  return (EXTRA_KINDS as readonly DrinkKind[]).includes(kind);
+}
+
+export function noneOfAnything(): Record<DrinkKind, number> {
+  return Object.fromEntries(DRINK_KINDS.map((kind) => [kind, 0])) as Record<DrinkKind, number>;
+}
+
 export function countByKind(drinks: readonly Drink[]): Record<DrinkKind, number> {
-  const counts = { beer: 0, wine: 0, spirits: 0, cocktail: 0, mocktail: 0, water: 0, cigarette: 0 };
+  const counts = noneOfAnything();
   for (const drink of drinks) {
     counts[drink.kind]++;
   }

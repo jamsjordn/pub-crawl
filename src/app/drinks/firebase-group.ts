@@ -1,7 +1,7 @@
 import { collection, doc, limit, onSnapshot, query, setDoc } from 'firebase/firestore';
 import { signIn } from '../data/firebase-app';
 import { FirebaseConfig } from '../data/firebase-config';
-import { DRINK_KINDS, DrinkKind } from './drink';
+import { DRINK_KINDS, DrinkKind, EXTRA_KINDS, isExtra } from './drink';
 import { GroupConnection, GroupUpdate, Tally } from './group-connection';
 
 export async function openFirebaseGroup(
@@ -31,18 +31,23 @@ export async function openFirebaseGroup(
     onLost,
   );
   const send = async (tally: Tally) => {
-    const { cigarette, ...drinks } = tally;
-    if (cigarette > 0) {
+    // The published rules may be older than this app and refuse the newest extras, so leave those
+    // off one by one until it's accepted. The drinks still count.
+    let extras = EXTRA_KINDS.filter((kind) => tally[kind] > 0);
+    for (;;) {
+      const kinds = DRINK_KINDS.filter((kind) => !isExtra(kind) || extras.includes(kind));
       try {
-        return await setDoc(doc(tallies, uid), tally);
+        return await setDoc(
+          doc(tallies, uid),
+          Object.fromEntries(kinds.map((kind) => [kind, tally[kind]])),
+        );
       } catch (error) {
-        if ((error as { code?: string }).code !== 'permission-denied') {
+        if (extras.length === 0 || (error as { code?: string }).code !== 'permission-denied') {
           throw error;
         }
-        // The published rules may predate cigarettes. The drinks still count.
+        extras = extras.slice(0, -1);
       }
     }
-    return setDoc(doc(tallies, uid), drinks);
   };
   return { send, close };
 }

@@ -69,6 +69,11 @@ h1 {
 
 .cigarette {
   grid-column: 1 / -1;
+}
+
+.cigarette,
+.piss,
+.shit {
   background: var(--mat-sys-surface-container-highest);
   color: var(--mat-sys-on-surface);
 }

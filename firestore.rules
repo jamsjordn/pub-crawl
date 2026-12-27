@@ -34,7 +34,7 @@ service cloud.firestore {
         allow create, update: if request.auth != null
           && request.auth.uid == uid
           && isNight()
-          && request.resource.data.keys().hasOnly(kinds().concat(['cigarette']))
+          && request.resource.data.keys().hasOnly(kinds().concat(['cigarette', 'piss', 'shit']))
           && request.resource.data.keys().hasAll(kinds())
           && isCount(request.resource.data.beer)
           && isCount(request.resource.data.wine)
@@ -42,7 +42,9 @@ service cloud.firestore {
           && isCount(request.resource.data.cocktail)
           && isCount(request.resource.data.mocktail)
           && isCount(request.resource.data.water)
-          && isCount(request.resource.data.get('cigarette', 0));
+          && isCount(request.resource.data.get('cigarette', 0))
+          && isCount(request.resource.data.get('piss', 0))
+          && isCount(request.resource.data.get('shit', 0));
       }
 
       function isName(name) {

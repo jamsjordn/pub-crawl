@@ -13,7 +13,10 @@ import {
   DRINK_LABELS,
   Drink,
   DrinkKind,
+  EXTRA_KINDS,
+  ExtraKind,
   countByKind,
+  isExtra,
 } from '../drinks/drink';
 import { DrinkStore } from '../drinks/drink-store';
 import { GroupTotal } from '../drinks/group-total';
@@ -67,13 +70,19 @@ export class DrinksPage {
 
   protected readonly summary = computed(() => {
     const drinks = this.tonightsDrinks();
-    const { water, cigarette } = countByKind(drinks);
-    return `${tallyLine(drinks.length - water - cigarette, water, cigarette)} today`;
+    const counts = countByKind(drinks);
+    const real = drinks.filter((drink) => !isExtra(drink.kind)).length - counts.water;
+    return `${[tallyLine(real, counts.water), extrasLine(counts)].filter(Boolean).join(', ')} today`;
   });
 
   protected readonly groupLine = computed(() => {
     const total = this.group.total();
-    return total && tallyLine(total.drinks, total.waters, total.smokes);
+    return total && tallyLine(total.drinks, total.waters);
+  });
+
+  protected readonly groupExtras = computed(() => {
+    const total = this.group.total();
+    return total && extrasLine(total.extras);
   });
 
   /** The freshly added drink, while it still wants a name. A list so each drink gets a new form. */
@@ -110,8 +119,8 @@ export class DrinksPage {
       const first = !this.tonightsDrinks().some((drink) => drink.kind === kind);
       const drink = await this.store.add(kind);
       this.addedEgg.set((first && FIRST_DRINK[kind]) || null);
-      // Nobody needs to name a cigarette.
-      this.justAddedId.set(kind === 'cigarette' ? null : drink.id);
+      // Nobody needs the details of anything that isn't a drink.
+      this.justAddedId.set(isExtra(kind) ? null : drink.id);
     });
   }
 
@@ -159,9 +168,21 @@ export class DrinksPage {
   }
 }
 
-function tallyLine(drinks: number, waters: number, smokes: number): string {
-  const smoked = smokes === 0 ? '' : `, ${smokes} ${smokes === 1 ? 'smoke' : 'smokes'}`;
-  return `${drinks} ${drinks === 1 ? 'drink' : 'drinks'}, ${waters} ${waters === 1 ? 'water' : 'waters'}${smoked}`;
+function tallyLine(drinks: number, waters: number): string {
+  return `${drinks} ${drinks === 1 ? 'drink' : 'drinks'}, ${waters} ${waters === 1 ? 'water' : 'waters'}`;
+}
+
+const EXTRA_WORDS: Record<ExtraKind, readonly [one: string, many: string]> = {
+  cigarette: ['smoke', 'smokes'],
+  piss: ['piss', 'pisses'],
+  shit: ['shit', 'shits'],
+};
+
+/** Only what there's been any of. Empty when there's been none. */
+function extrasLine(counts: Readonly<Record<ExtraKind, number>>): string {
+  return EXTRA_KINDS.filter((kind) => counts[kind] > 0)
+    .map((kind) => `${counts[kind]} ${EXTRA_WORDS[kind][counts[kind] === 1 ? 0 : 1]}`)
+    .join(', ');
 }
 
 function describe(drink: Drink) {

@@ -2,7 +2,7 @@ import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } f
 import { Clock } from '../time/clock';
 import { nightOf } from '../time/sydney';
 import { patience } from '../ui/patience';
-import { DRINK_KINDS, countByKind } from './drink';
+import { DRINK_KINDS, DrinkKind, countByKind, noneOfAnything } from './drink';
 import { DrinkStore } from './drink-store';
 import { GroupConnection, GroupUpdate, OPEN_GROUP, Tally } from './group-connection';
 
@@ -50,12 +50,13 @@ export class GroupTotal {
       return null;
     }
     const all = [...update.others, this.mine()];
+    const count = (kind: DrinkKind) => all.reduce((total, tally) => total + tally[kind], 0);
     const sum = (tally: Tally) =>
       tally.beer + tally.wine + tally.spirits + tally.cocktail + tally.mocktail;
     return {
       drinks: all.reduce((total, tally) => total + sum(tally), 0),
-      waters: all.reduce((total, tally) => total + tally.water, 0),
-      smokes: all.reduce((total, tally) => total + tally.cigarette, 0),
+      waters: count('water'),
+      extras: { cigarette: count('cigarette'), piss: count('piss'), shit: count('shit') },
       live: update.live,
     };
   });
@@ -151,15 +152,7 @@ export class GroupTotal {
   }
 }
 
-const EMPTY: Tally = {
-  beer: 0,
-  wine: 0,
-  spirits: 0,
-  cocktail: 0,
-  mocktail: 0,
-  water: 0,
-  cigarette: 0,
-};
+const EMPTY: Tally = noneOfAnything();
 
 function sameTally(a: Tally, b: Tally): boolean {
   return DRINK_KINDS.every((kind) => a[kind] === b[kind]);
