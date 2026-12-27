@@ -174,6 +174,7 @@ function tallyLine(drinks: number, waters: number): string {
 
 const EXTRA_WORDS: Record<ExtraKind, readonly [one: string, many: string]> = {
   cigarette: ['smoke', 'smokes'],
+  bag: ['bag', 'bags'],
   piss: ['piss', 'pisses'],
   shit: ['shit', 'shits'],
 };

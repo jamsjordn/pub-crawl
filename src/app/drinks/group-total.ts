@@ -2,7 +2,7 @@ import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } f
 import { Clock } from '../time/clock';
 import { nightOf } from '../time/sydney';
 import { patience } from '../ui/patience';
-import { DRINK_KINDS, DrinkKind, countByKind, noneOfAnything } from './drink';
+import { DRINK_KINDS, DrinkKind, PRIVATE_KINDS, countByKind, noneOfAnything } from './drink';
 import { DrinkStore } from './drink-store';
 import { GroupConnection, GroupUpdate, OPEN_GROUP, Tally } from './group-connection';
 
@@ -28,7 +28,7 @@ export class GroupTotal {
         this.store.drinks().filter((drink) => nightOf(drink.at) === night),
       );
       for (const kind of DRINK_KINDS) {
-        counts[kind] = Math.min(counts[kind], MAX_COUNT);
+        counts[kind] = PRIVATE_KINDS.includes(kind) ? 0 : Math.min(counts[kind], MAX_COUNT);
       }
       return counts;
     },
@@ -56,7 +56,7 @@ export class GroupTotal {
     return {
       drinks: all.reduce((total, tally) => total + sum(tally), 0),
       waters: count('water'),
-      extras: { cigarette: count('cigarette'), piss: count('piss'), shit: count('shit') },
+      extras: { cigarette: count('cigarette'), bag: 0, piss: count('piss'), shit: count('shit') },
       live: update.live,
     };
   });

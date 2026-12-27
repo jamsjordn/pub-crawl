@@ -1,8 +1,11 @@
 import { IconName } from '../ui/icons';
 
 /** Counted alongside the drinks, but never as drinks. */
-export const EXTRA_KINDS = ['cigarette', 'piss', 'shit'] as const;
+export const EXTRA_KINDS = ['cigarette', 'bag', 'piss', 'shit'] as const;
 export type ExtraKind = (typeof EXTRA_KINDS)[number];
+
+/** Counted on this phone only. Never sent to the group. */
+export const PRIVATE_KINDS: readonly DrinkKind[] = ['bag'];
 
 /** Everything the Drinks page counts. */
 export const DRINK_KINDS = [
@@ -32,6 +35,7 @@ export const DRINK_LABELS: Record<DrinkKind, string> = {
   mocktail: 'Mocktail',
   water: 'Water',
   cigarette: 'Cigarette',
+  bag: 'Bag',
   piss: 'Piss',
   shit: 'Shit',
 };
@@ -44,6 +48,7 @@ export const DRINK_ICONS: Record<DrinkKind, IconName> = {
   mocktail: 'nutrition',
   water: 'water_full',
   cigarette: 'smoking_rooms',
+  bag: 'shopping_bag',
   piss: 'wc',
   shit: 'gastroenterology',
 };

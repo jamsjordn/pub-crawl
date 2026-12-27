@@ -13,6 +13,7 @@ const tally = (counts: Partial<Tally> = {}): Tally => ({
   mocktail: 0,
   water: 0,
   cigarette: 0,
+  bag: 0,
   piss: 0,
   shit: 0,
   ...counts,
@@ -58,7 +59,7 @@ describe('GroupTotal', () => {
 
   it('adds this phone to everyone else, and sends counts only', async () => {
     const { drinks, sent, group, settle, receive } = await setup();
-    drinks.set([drink('beer'), drink('water'), drink('cigarette')]);
+    drinks.set([drink('beer'), drink('water'), drink('cigarette'), drink('bag')]);
     await settle();
     expect(group.total()).toBeNull();
     expect(sent).toEqual([]);
@@ -70,7 +71,7 @@ describe('GroupTotal', () => {
     expect(group.total()).toEqual({
       drinks: 5,
       waters: 3,
-      extras: { cigarette: 3, piss: 0, shit: 0 },
+      extras: { cigarette: 3, bag: 0, piss: 0, shit: 0 },
       live: true,
     });
     expect(sent).toEqual([tally({ beer: 1, water: 1, cigarette: 1 })]);
@@ -113,7 +114,7 @@ describe('GroupTotal', () => {
     expect(group.total()).toEqual({
       drinks: 4,
       waters: 0,
-      extras: { cigarette: 0, piss: 0, shit: 0 },
+      extras: { cigarette: 0, bag: 0, piss: 0, shit: 0 },
       live: false,
     });
   });

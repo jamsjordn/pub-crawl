@@ -67,10 +67,11 @@ describe('DrinksPage', () => {
     const { root, click } = await setup();
     await click('.tile.beer');
     await click('.tile.cigarette');
+    await click('.tile.bag');
     await click('.tile.piss');
     await click('.tile.piss');
     await click('.tile.shit');
-    expect(root.textContent).toContain('1 drink, 0 waters, 1 smoke, 2 pisses, 1 shit today');
+    expect(root.textContent).toContain('1 drink, 0 waters, 1 smoke, 1 bag, 2 pisses, 1 shit today');
     expect(root.querySelector('.added')).toBeNull();
   });
 

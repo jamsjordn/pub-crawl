@@ -83,6 +83,7 @@ describe('LocalDrinkStore', () => {
       mocktail: 0,
       water: 1,
       cigarette: 0,
+      bag: 0,
       piss: 0,
       shit: 0,
     });
