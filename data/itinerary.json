@@ -532,7 +532,8 @@
       "end": "2026-12-27T22:00:00+11:00",
       "approx": true,
       "address": "2 Addison Rd, Marrickville NSW 2204",
-      "status": "confirmed"
+      "status": "confirmed",
+      "menuUrl": "https://www.meandu.app/theviconthepark/dine-in"
     }
   ]
 }
