@@ -40,14 +40,19 @@ export class NowPage {
     return itinerary && hero(itinerary.stops, this.clock.now());
   });
 
+  protected readonly finished = computed(() => !!this.data.status()?.final);
+
   protected readonly checkingCrew = this.list.loading;
 
   protected readonly crewLine = computed(() => {
     if (this.checkingCrew()) {
       return "Checking who's here";
     }
-    const on = this.list.crew().on.length;
-    return on === 0 ? "No one's checked in yet" : `${on} on the crawl`;
+    const { on, left } = this.list.crew();
+    if (on.length === 0) {
+      return left.length > 0 ? "Everyone's gone home" : "No one's checked in yet";
+    }
+    return `${on.length} on the crawl`;
   });
 
   protected openMenu(stop: Stop): void {

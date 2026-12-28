@@ -105,7 +105,7 @@
     </section>
   }
 
-  @if (install.offer(); as offer) {
+  @if (!finished() && install.offer(); as offer) {
     <section class="prompt install" aria-labelledby="install-title">
       <mat-icon svgIcon="mobile_arrow_down" />
       <div>

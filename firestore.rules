@@ -1,81 +1,10 @@
 rules_version = '2';
 
-// Phones sign in anonymously. Everything lives under the night it belongs to.
+// The crawl is over, so everything is locked. The rules it ran on are in this file's history.
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Where to send notifications. Phones can only add or remove themselves; nobody can read the
-    // list except the sender in scripts/notify.mjs, which signs in as an admin.
-    match /pushTokens/{uid} {
-      allow create, update: if request.auth != null
-        && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['token', 'at'])
-        && request.resource.data.token is string
-        && request.resource.data.token.size() > 0
-        && request.resource.data.token.size() <= 1000
-        && request.resource.data.at == request.time;
-      allow delete: if request.auth != null && request.auth.uid == uid;
-    }
-
-    match /nights/{night} {
-      function isNight() {
-        return night.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$');
-      }
-
-      // One tally per phone: how many of each kind, and nothing about who or what.
-      match /drinks/{uid} {
-        function isCount(n) {
-          return n is int && n >= 0 && n <= 50;
-        }
-        function kinds() {
-          return ['beer', 'wine', 'spirits', 'cocktail', 'mocktail', 'water'];
-        }
-
-        allow read: if request.auth != null;
-        allow create, update: if request.auth != null
-          && request.auth.uid == uid
-          && isNight()
-          && request.resource.data.keys().hasOnly(kinds().concat(['cigarette', 'piss', 'shit']))
-          && request.resource.data.keys().hasAll(kinds())
-          && isCount(request.resource.data.beer)
-          && isCount(request.resource.data.wine)
-          && isCount(request.resource.data.spirits)
-          && isCount(request.resource.data.cocktail)
-          && isCount(request.resource.data.mocktail)
-          && isCount(request.resource.data.water)
-          && isCount(request.resource.data.get('cigarette', 0))
-          && isCount(request.resource.data.get('piss', 0))
-          && isCount(request.resource.data.get('shit', 0));
-      }
-
-      function isName(name) {
-        return name is string && name.size() <= 30 && name.matches('^[^ ](.*[^ ])?$');
-      }
-
-      // Votes to kick someone. The app counts one per phone and works out the result.
-      match /votes/{id} {
-        allow read: if request.auth != null;
-        allow create: if request.auth != null
-          && isNight()
-          && request.resource.data.keys().hasOnly(['target', 'at', 'by'])
-          && request.resource.data.by == request.auth.uid
-          && request.resource.data.at == request.time
-          && isName(request.resource.data.target);
-        allow delete: if request.auth != null && resource.data.by == request.auth.uid;
-      }
-
-      // Check-ins and check-outs. Added to, never edited; a phone can undo its own.
-      match /checkins/{id} {
-        allow read: if request.auth != null;
-        allow create: if request.auth != null
-          && isNight()
-          && request.resource.data.keys().hasOnly(['name', 'type', 'at', 'by'])
-          && request.resource.data.keys().hasAll(['name', 'type', 'at', 'by'])
-          && request.resource.data.by == request.auth.uid
-          && request.resource.data.at == request.time
-          && request.resource.data.type in ['in', 'out']
-          && isName(request.resource.data.name);
-        allow delete: if request.auth != null && resource.data.by == request.auth.uid;
-      }
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

@@ -1,5 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { CrawlData } from '../data/crawl-data';
+import { FinalScore } from '../data/models';
 import { Drink, DrinkKind } from '../drinks/drink';
 import { DrinkStore } from '../drinks/drink-store';
 import { OPEN_GROUP } from '../drinks/group-connection';
@@ -34,12 +36,13 @@ class SlowStore extends DrinkStore {
 }
 
 describe('DrinksPage', () => {
-  async function setup() {
+  async function setup(final: FinalScore | null = null) {
     TestBed.configureTestingModule({
       providers: [
         provideIcons(),
         { provide: DrinkStore, useClass: SlowStore },
         { provide: OPEN_GROUP, useValue: null },
+        { provide: CrawlData, useValue: { status: signal({ final }) } },
       ],
     });
     const fixture = TestBed.createComponent(DrinksPage);
@@ -61,6 +64,29 @@ describe('DrinksPage', () => {
     expect(root.querySelector('.tile.beer .tile-count')?.textContent).toBe('1');
     expect(root.textContent).toContain('1 drink, 1 water today');
     expect(root.textContent).toContain('Shared with the crew');
+  });
+
+  it('shows the score and takes nothing more once it is over', async () => {
+    const night = '2026-12-27';
+    const { root, store, fixture } = await setup({
+      night,
+      drinks: 72,
+      waters: 13,
+      cigarette: 12,
+      piss: 20,
+      shit: 1,
+    });
+    await store.restore({
+      id: 'a',
+      at: Date.parse(`${night}T20:00+11:00`),
+      kind: 'beer',
+      note: '',
+    });
+    await fixture.whenStable();
+    expect(root.textContent).toContain('72 drinks, 13 waters');
+    expect(root.textContent).toContain('12 smokes, 20 pisses, 1 shit');
+    expect(root.querySelector('header')?.textContent).toMatch(/1 drink, 0 waters\s*$/);
+    expect(root.querySelectorAll('button').length).toBe(0);
   });
 
   it('counts the extras apart from drinks, without asking for details', async () => {

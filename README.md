@@ -97,6 +97,13 @@ Anyone who opens the site can read and add them, and a phone can undo its own.
 - `firestore.rules`: who can read and write. It isn't deployed from here, so paste any change into
   the Firebase console under Firestore Database, Rules.
 
+## When it's over
+
+The 2026 crawl is finished, so the app is read-only. `final` in `data/status.json` holds the group's
+score and hides everything that adds or changes anything, `people` holds the final crew list,
+`FIREBASE_CONFIG` is `null`, and `firestore.rules` locks the database. To run another one, remove
+`final`, empty `people`, and restore the other two files from before the "Shut it down" commit.
+
 ## Votekick
 
 Anyone on the crawl can vote to boot someone else from the Crew page, one vote per phone, which

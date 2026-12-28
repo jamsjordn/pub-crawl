@@ -18,6 +18,7 @@ import {
   countByKind,
   isExtra,
 } from '../drinks/drink';
+import { CrawlData } from '../data/crawl-data';
 import { DrinkStore } from '../drinks/drink-store';
 import { GroupTotal } from '../drinks/group-total';
 import { FIRST_DRINK, NO_SIGNAL, Quote } from './eggs';
@@ -40,11 +41,14 @@ import { formatDate, formatTime, nightOf } from '../time/sydney';
 })
 export class DrinksPage {
   private readonly store = inject(DrinkStore);
+  private readonly data = inject(CrawlData);
   private readonly clock = inject(Clock);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
 
-  private readonly tonight = computed(() => nightOf(this.clock.now()));
+  /** The group's score once it's all over. From then on this page is read-only. */
+  protected readonly final = computed(() => this.data.status()?.final ?? null);
+  private readonly tonight = computed(() => this.final()?.night ?? nightOf(this.clock.now()));
   private readonly tonightsDrinks = computed(() => {
     const night = this.tonight();
     return this.store.drinks().filter((drink) => nightOf(drink.at) === night);
@@ -72,7 +76,8 @@ export class DrinksPage {
     const drinks = this.tonightsDrinks();
     const counts = countByKind(drinks);
     const real = drinks.filter((drink) => !isExtra(drink.kind)).length - counts.water;
-    return `${[tallyLine(real, counts.water), extrasLine(counts)].filter(Boolean).join(', ')} today`;
+    const line = [tallyLine(real, counts.water), extrasLine(counts)].filter(Boolean).join(', ');
+    return this.final() ? line : `${line} today`;
   });
 
   protected readonly groupLine = computed(() => {
@@ -83,6 +88,11 @@ export class DrinksPage {
   protected readonly groupExtras = computed(() => {
     const total = this.group.total();
     return total && extrasLine(total.extras);
+  });
+
+  protected readonly finalLines = computed(() => {
+    const final = this.final();
+    return final && [tallyLine(final.drinks, final.waters), extrasLine({ ...final, bag: 0 })];
   });
 
   /** The freshly added drink, while it still wants a name. A list so each drink gets a new form. */
@@ -102,7 +112,10 @@ export class DrinksPage {
     }
     return [...nights].map(([night, drinks]) => ({
       night,
-      title: night === this.tonight() ? 'Today' : formatDate(Date.parse(`${night}T12:00+11:00`)),
+      title:
+        night === this.tonight() && !this.final()
+          ? 'Today'
+          : formatDate(Date.parse(`${night}T12:00+11:00`)),
       drinks,
     }));
   });

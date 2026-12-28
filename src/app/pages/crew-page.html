@@ -125,7 +125,12 @@
                 🥾 Take back
               </button>
             }
-            @if (list.mateIds().has(member.id) && member.id !== list.me()?.id && !member.ban) {
+            @if (
+              list.enabled &&
+              list.mateIds().has(member.id) &&
+              member.id !== list.me()?.id &&
+              !member.ban
+            ) {
               <button
                 matButton
                 type="button"

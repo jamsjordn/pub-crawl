@@ -49,9 +49,22 @@ export interface Person {
   readonly log: readonly CrewEvent[];
 }
 
+/** The group's score once the crawl is over. */
+export interface FinalScore {
+  /** The date the crawl started, like 2026-12-27. */
+  readonly night: string;
+  readonly drinks: number;
+  readonly waters: number;
+  readonly cigarette: number;
+  readonly piss: number;
+  readonly shit: number;
+}
+
 export interface CrawlStatus {
   readonly updatedAt: number | null;
   readonly banner: string | null;
+  /** Set when it's all over, which makes the app read-only. */
+  readonly final?: FinalScore | null;
   readonly people: readonly Person[];
   /** Two names, one person: `from` is shown as `to`. */
   readonly merge: readonly { readonly from: string; readonly to: string }[];
@@ -126,7 +139,24 @@ function parseEvent(raw: unknown): CrewEvent | null {
   }
   const at = parseInstant(raw['at']);
   const type = raw['type'];
-  return at !== null && (type === 'in' || type === 'out') ? { at, type } : null;
+  return at !== null && (type === 'in' || type === 'out')
+    ? { at, type, ...(raw['kicked'] === true && { kicked: true }) }
+    : null;
+}
+
+function parseFinal(raw: unknown): FinalScore | null {
+  if (!isObject(raw) || !/^\d{4}-\d\d-\d\d$/.test(text(raw['night']) ?? '')) {
+    return null;
+  }
+  const count = (key: string) => (typeof raw[key] === 'number' ? raw[key] : 0);
+  return {
+    night: text(raw['night'])!,
+    drinks: count('drinks'),
+    waters: count('waters'),
+    cigarette: count('cigarette'),
+    piss: count('piss'),
+    shit: count('shit'),
+  };
 }
 
 function parsePerson(raw: unknown): Person | null {
@@ -163,6 +193,7 @@ export function parseStatus(raw: unknown): CrawlStatus | null {
   return {
     updatedAt: parseInstant(raw['updatedAt']),
     banner: text(raw['banner']),
+    final: parseFinal(raw['final']),
     people: compact(raw['people'].map(parsePerson)),
     merge: isObject(raw['merge'])
       ? Object.entries(raw['merge']).flatMap(([from, value]) => {

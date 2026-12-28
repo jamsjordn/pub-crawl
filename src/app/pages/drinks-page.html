@@ -4,7 +4,13 @@
     <p class="muted" aria-live="polite">{{ summary() }}</p>
   </header>
 
-  @if (group.enabled) {
+  @if (finalLines(); as lines) {
+    <section class="group" aria-labelledby="group-title">
+      <h2 id="group-title">The group's final score</h2>
+      <p class="group-total">{{ lines[0] }}</p>
+      <p class="group-extras">{{ lines[1] }}</p>
+    </section>
+  } @else if (group.enabled) {
     <section class="group" aria-labelledby="group-title">
       <h2 id="group-title">The group today</h2>
       @if (groupLine(); as line) {
@@ -25,21 +31,23 @@
     </section>
   }
 
-  <div class="tiles">
-    @for (tile of tiles(); track tile.kind) {
-      <button
-        type="button"
-        matRipple
-        [class]="'tile ' + tile.kind"
-        [attr.aria-label]="'Add ' + tile.label + ', ' + tile.count + ' so far today'"
-        (click)="add(tile.kind)"
-      >
-        <mat-icon [svgIcon]="tile.icon" />
-        <span class="tile-label">{{ tile.label }}</span>
-        <span class="tile-count">{{ tile.count }}</span>
-      </button>
-    }
-  </div>
+  @if (!final()) {
+    <div class="tiles">
+      @for (tile of tiles(); track tile.kind) {
+        <button
+          type="button"
+          matRipple
+          [class]="'tile ' + tile.kind"
+          [attr.aria-label]="'Add ' + tile.label + ', ' + tile.count + ' so far today'"
+          (click)="add(tile.kind)"
+        >
+          <mat-icon [svgIcon]="tile.icon" />
+          <span class="tile-label">{{ tile.label }}</span>
+          <span class="tile-count">{{ tile.count }}</span>
+        </button>
+      }
+    </div>
+  }
 
   @for (added of justAdded(); track added.drink.id) {
     <form class="added" (submit)="$event.preventDefault(); saveDraft()">
@@ -78,33 +86,37 @@
                 {{ item.drink.note ? item.label + ', ' + item.time : item.time }}
               </p>
             </div>
-            <button
-              matIconButton
-              type="button"
-              [attr.aria-label]="'Edit ' + (item.drink.note || item.label) + ', ' + item.time"
-              (click)="edit(item.drink)"
-            >
-              <mat-icon svgIcon="edit" />
-            </button>
-            <button
-              matIconButton
-              type="button"
-              [attr.aria-label]="'Delete ' + (item.drink.note || item.label) + ', ' + item.time"
-              (click)="remove(item.drink)"
-            >
-              <mat-icon svgIcon="delete" />
-            </button>
+            @if (!final()) {
+              <button
+                matIconButton
+                type="button"
+                [attr.aria-label]="'Edit ' + (item.drink.note || item.label) + ', ' + item.time"
+                (click)="edit(item.drink)"
+              >
+                <mat-icon svgIcon="edit" />
+              </button>
+              <button
+                matIconButton
+                type="button"
+                [attr.aria-label]="'Delete ' + (item.drink.note || item.label) + ', ' + item.time"
+                (click)="remove(item.drink)"
+              >
+                <mat-icon svgIcon="delete" />
+              </button>
+            }
           </li>
         }
       </ul>
     </section>
   } @empty {
-    <p class="muted">Tap a drink to start the tally.</p>
+    <p class="muted">
+      {{ final() ? 'Nothing logged on this phone.' : 'Tap a drink to start the tally.' }}
+    </p>
   }
 
   <p class="muted">
     {{ storageNotice() }}
-    @if (group.enabled) {
+    @if (group.enabled && !final()) {
       Only how many of each type goes to the group total, with no names or notes. Bags stay on this
       phone.
     }

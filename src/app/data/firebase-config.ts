@@ -6,15 +6,10 @@ export interface FirebaseConfig {
 }
 
 /**
- * The Firebase project behind self check-ins and the group drinks total. These values are public identifiers, not secrets;
- * firestore.rules is what protects the data. Set this to null to switch both off.
+ * The Firebase project behind self check-ins, votes, the group total and notifications. Null switches
+ * them all off, which it is now the crawl's over. The values it ran on are in this file's history.
  */
-export const FIREBASE_CONFIG: FirebaseConfig | null = {
-  apiKey: 'AIzaSyAu8uOp8ggIT5GIFvVqkGUMIO07Ku7NuUQ',
-  projectId: 'pub-crawl-2323c',
-  appId: '1:698343022815:web:a95f0496b22a86b8a4896a',
-  messagingSenderId: '698343022815',
-};
+export const FIREBASE_CONFIG: FirebaseConfig | null = null;
 
 /** The public half of the web push key pair. Null switches notifications off. */
 export const WEB_PUSH_KEY: string | null =
